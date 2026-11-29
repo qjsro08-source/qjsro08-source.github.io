@@ -29,7 +29,7 @@ extra_css: [/public/css/project-rich.css]
   <!-- Demo: one input photo, the camera orbiting the foreground. -->
   <section class="rp-video" aria-labelledby="rp-video-title">
     <p class="rp-kicker"><span data-l="ko">데모</span><span data-l="en">Demo</span></p>
-    <h2 class="rp-h2" id="rp-video-title"><span data-l="ko">사진 한 장에서 물체 주위를 돈다</span><span data-l="en">Circling the subject of a single photo</span></h2>
+    <h2 class="rp-h2" id="rp-video-title">Single Image to 3D Scene</h2>
     <figure class="rp-figure">
       <div class="rp-video-frame is-square">
         <video src="{{ img }}demo.mp4" poster="{{ img }}demo.jpg"
@@ -63,7 +63,7 @@ extra_css: [/public/css/project-rich.css]
     <p class="rp-kicker"><span data-l="ko">방법</span><span data-l="en">Method</span></p>
     <h2 class="rp-h2"><span data-l="ko">카메라 경로로 무엇을, 어디에 채울지 정한다</span><span data-l="en">Let the camera path decide what to fill, and where</span></h2>
     <p class="rp-lead">
-      <span data-l="ko">카메라가 앞으로 움직일 경로를 알면, 어떤 물체의 어느 면이 새로 드러날지 기하적으로 계산할 수 있습니다. 이 정보로 채울 물체와 위치를 정하고, 사전학습된 diffusion 인페인팅으로 채운 뒤 3D 가우시안에 통합합니다. <strong>추가 학습은 없습니다.</strong></span><span data-l="en">Knowing the path the camera will take, we can compute geometrically which surfaces of which objects will come into view. That decides which objects to complete and where; a pretrained diffusion inpainter fills them in, and the new surfaces are merged into 3D Gaussians. <strong>No extra training.</strong></span>
+      <span data-l="ko">보이지 않는 면을 학습으로 생성하려면 막대한 연산 비용이 들기 때문에, <strong>추가 학습 없이 동작하는 training-free 알고리즘</strong>을 제시합니다. 카메라가 앞으로 움직일 경로를 알면, 어떤 물체의 어느 면이 새로 드러날지 기하적으로 계산할 수 있습니다. 이 정보로 채울 물체와 위치를 정하고, 사전학습된 diffusion 인페인팅으로 채운 뒤 3D 가우시안에 통합합니다.</span><span data-l="en">Generating unseen surfaces through training demands a massive computational cost, so we present <strong>a training-free algorithm that needs no extra training</strong>. Knowing the path the camera will take, we can compute geometrically which surfaces of which objects will come into view. That decides which objects to complete and where; a pretrained diffusion inpainter fills them in, and the new surfaces are merged into 3D Gaussians.</span>
     </p>
     <div class="rp-stages is-3">
       <article class="rp-stage">
