@@ -1,0 +1,123 @@
+---
+layout: project
+slug: single-image-3d-scene
+permalink: /projects/single-image-3d-scene/
+title: 사진 한 장으로 둘러볼 수 있는 3D 장면
+description: 사진 한 장으로 만든 3D 장면에서, 카메라가 물체 주위를 ±90°까지 돌아도 물체의 옆면과 뒷면이 비지 않도록 채웁니다.
+extra_css: [/public/css/project-rich.css]
+---
+{%- assign img = '/assets/images/projects/single-image-3d/' | relative_url -%}
+
+<header class="rp-header">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap rp-wrap">
+    <p class="crumb"><a href="{{ '/projects/' | relative_url }}">&larr; All projects</a></p>
+    <h1 class="rp-title"><span data-l="ko">사진 한 장으로 둘러볼 수 있는 3D 장면</span><span data-l="en">Orbitable 3D Scenes from a Single Photo</span></h1>
+    <p class="rp-subtitle">Single-image 3D scene generation that holds up when the camera circles an object</p>
+    <ul class="tags">
+      <li>3D Gaussian Splatting</li><li>Diffusion Inpainting</li><li>Novel View Synthesis</li><li>Training-free</li>
+    </ul>
+    <div class="rp-actions">
+      <a class="btn btn-primary" href="#method"><span data-l="ko">방법 보기 &darr;</span><span data-l="en">See the method &darr;</span></a>
+      <a class="btn btn-ghost" href="#results"><span data-l="ko">결과 표 &darr;</span><span data-l="en">Results &darr;</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap rp-wrap">
+
+  <!-- Demo: one input photo, the camera orbiting the foreground. -->
+  <section class="rp-video" aria-labelledby="rp-video-title">
+    <p class="rp-kicker"><span data-l="ko">데모</span><span data-l="en">Demo</span></p>
+    <h2 class="rp-h2" id="rp-video-title"><span data-l="ko">사진 한 장에서 물체 주위를 돈다</span><span data-l="en">Circling the subject of a single photo</span></h2>
+    <figure class="rp-figure">
+      <div class="rp-video-frame is-square">
+        <video src="{{ img }}demo.mp4" poster="{{ img }}demo.jpg"
+               width="1024" height="1024" controls muted loop playsinline preload="metadata"></video>
+      </div>
+      <figcaption><span data-l="ko">입력 사진 한 장으로 만든 3D 장면을, 카메라가 두 인물 주위를 돌며 렌더링한 영상입니다.</span><span data-l="en">A 3D scene built from one input photo, rendered as the camera circles the two figures.</span></figcaption>
+    </figure>
+  </section>
+
+  <ul class="rp-numbers">
+    <li><span class="rp-num">0.539</span><span class="rp-num-label"><span data-l="ko">60–90° 시점 WorldScore 평균 (기존 0.292–0.376)</span><span data-l="en">WorldScore mean at 60–90° (others 0.292–0.376)</span></span></li>
+    <li><span class="rp-num">0.645</span><span class="rp-num-label"><span data-l="ko">광학 일관성 (기존 0.048–0.280)</span><span data-l="en">Photometric consistency (others 0.048–0.280)</span></span></li>
+    <li><span class="rp-num">0.896</span><span class="rp-num-label"><span data-l="ko">3D 일관성 (기존 0.751–0.875)</span><span data-l="en">3D consistency (others 0.751–0.875)</span></span></li>
+    <li><span class="rp-num">0.914</span><span class="rp-num-label"><span data-l="ko">카메라 제어, 전체 궤도 (기존 0.512–0.805)</span><span data-l="en">Camera control over the full orbit (others 0.512–0.805)</span></span></li>
+  </ul>
+
+  <!-- 1 · Problem ----------------------------------------------------------------- -->
+  <section class="rp-section" id="problem">
+    <p class="rp-kicker"><span data-l="ko">문제</span><span data-l="en">Problem</span></p>
+    <h2 class="rp-h2"><span data-l="ko">배경은 채워도, 물체의 옆면은 비어 있다</span><span data-l="en">The background gets filled, the object's sides do not</span></h2>
+    <p class="rp-lead">
+      <span data-l="ko">사진 한 장으로 만든 3D 장면은 입력 시점에서 보이는 면만 가지고 있습니다. 기존 방법은 물체 뒤에 가려진 <strong>배경</strong>까지는 복원하지만, <strong>물체 자체의 보이지 않던 옆면과 뒷면</strong>은 채우지 않습니다.</span><span data-l="en">A 3D scene built from one photo only has the surfaces visible from the input view. Existing methods recover the <strong>background</strong> hidden behind objects, but not <strong>the unseen sides and backs of the objects themselves</strong>.</span>
+    </p>
+    <div class="rp-prose">
+      <p><span data-l="ko">그래서 카메라가 물체 옆으로 크게 돌아가면, 물체가 납작하게 눌리거나 찢어지고 배경으로 바뀌어 버립니다.</span><span data-l="en">So when the camera swings far around an object, the object flattens, tears apart or turns into background.</span></p>
+    </div>
+  </section>
+
+  <!-- 2 · Method ------------------------------------------------------------------ -->
+  <section class="rp-section" id="method">
+    <p class="rp-kicker"><span data-l="ko">방법</span><span data-l="en">Method</span></p>
+    <h2 class="rp-h2"><span data-l="ko">카메라 경로로 무엇을, 어디에 채울지 정한다</span><span data-l="en">Let the camera path decide what to fill, and where</span></h2>
+    <p class="rp-lead">
+      <span data-l="ko">카메라가 앞으로 움직일 경로를 알면, 어떤 물체의 어느 면이 새로 드러날지 기하적으로 계산할 수 있습니다. 이 정보로 채울 물체와 위치를 정하고, 사전학습된 diffusion 인페인팅으로 채운 뒤 3D 가우시안에 통합합니다. <strong>추가 학습은 없습니다.</strong></span><span data-l="en">Knowing the path the camera will take, we can compute geometrically which surfaces of which objects will come into view. That decides which objects to complete and where; a pretrained diffusion inpainter fills them in, and the new surfaces are merged into 3D Gaussians. <strong>No extra training.</strong></span>
+    </p>
+    <div class="rp-stages is-3">
+      <article class="rp-stage">
+        <span class="rp-stage-tag">1 · What</span>
+        <h3><span data-l="ko">채울 물체 고르기</span><span data-l="en">Pick the objects to complete</span></h3>
+        <p><span data-l="ko">카메라 경로를 따라 움직였을 때 뒤쪽이 많이 드러나는 전경 물체를 고릅니다. 깊이가 이어지는 표면은 한 덩어리로 묶어 잘리지 않게 합니다.</span><span data-l="en">Choose the foreground objects whose hidden side the camera path will reveal most, keeping depth-continuous surfaces together so they are not cut apart.</span></p>
+      </article>
+      <article class="rp-stage">
+        <span class="rp-stage-tag">2 · Where</span>
+        <h3><span data-l="ko">채울 위치 정하기</span><span data-l="en">Find where the sides appear</span></h3>
+        <p><span data-l="ko">물체의 보이는 표면 뒤쪽 공간을 새 시점에 투영해, 물체마다 생성할 영역을 정합니다. 물체는 하나씩 따로 그려서 이웃 물체의 외형이 섞이지 않습니다.</span><span data-l="en">Project the space behind each object's visible surface into the new view to get a per-object region to generate. Each object is painted on its own, so neighbors do not bleed into it.</span></p>
+      </article>
+      <article class="rp-stage">
+        <span class="rp-stage-tag">3 · Consistent</span>
+        <h3><span data-l="ko">시점끼리 맞추기</span><span data-l="en">Keep views consistent</span></h3>
+        <p><span data-l="ko">같은 면을 본 시점끼리만 묶어 참고합니다. 앞면을 그릴 때 뒷면 모습이 섞이지 않고, 원래 보이던 면은 기준으로 고정됩니다.</span><span data-l="en">Only views that see the same side are grouped as references, so a front never picks up the look of a back, and the originally visible surface stays fixed as the anchor.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3 · Example ------------------------------------------------------------------ -->
+  <section class="rp-section" id="example">
+    <p class="rp-kicker"><span data-l="ko">예시</span><span data-l="en">Example</span></p>
+    <h2 class="rp-h2"><span data-l="ko">−90°에서 +90°까지</span><span data-l="en">From −90° to +90°</span></h2>
+    <figure class="rp-figure">
+      <a class="rp-figure-frame" href="{{ img }}orbit-example.jpg" target="_blank" rel="noopener">
+        <img src="{{ img }}orbit-example.jpg" alt="AI로 생성한 경기장 결투 장면 한 장(가운데)을 ±30°, ±60°, ±90° 시점에서 렌더링한 결과" width="1600" height="1606" loading="lazy">
+      </a>
+      <figcaption><span data-l="ko"><b>경기장 결투 장면.</b> 가운데가 입력 이미지이고, 주변이 같은 장면을 ±30°, ±60°, ±90°에서 렌더링한 결과입니다. 정면에서 보이지 않던 두 인물의 옆면과 등이 채워집니다.</span><span data-l="en"><b>Arena duel.</b> The input image is in the center; around it, the same scene rendered at ±30°, ±60° and ±90°. The sides and backs of both figures, unseen from the front, are filled in.</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 4 · Results ------------------------------------------------------------------ -->
+  <section class="rp-section" id="results">
+    <p class="rp-kicker"><span data-l="ko">결과</span><span data-l="en">Results</span></p>
+    <h2 class="rp-h2"><span data-l="ko">시점이 크게 바뀔수록 차이가 커진다</span><span data-l="en">The gap widens as the view moves further</span></h2>
+    <div class="rp-prose">
+      <p><span data-l="ko">물체 주위를 60–90° 돈 시점에서 WorldScore 평균은 <strong>0.539</strong>로, 기존 방법(0.292–0.376)보다 높습니다. 차이가 가장 큰 지표는 광학 일관성(0.645 vs. 0.048–0.280)과 주관적 품질(0.267 vs. 0.043–0.062)입니다.</span><span data-l="en">At 60–90° around the object, the WorldScore mean reaches <strong>0.539</strong>, above the other methods (0.292–0.376). The widest gaps are in photometric consistency (0.645 vs. 0.048–0.280) and subjective quality (0.267 vs. 0.043–0.062).</span></p>
+    </div>
+    <div class="rp-table-block">
+      <h3 class="rp-table-title"><span data-l="ko">Table 1 · WorldScore, 60–90°</span><span data-l="en">Table 1 · WorldScore, 60–90°</span></h3>
+      <p class="rp-table-note"><span data-l="ko">물체 중심 장면 50개. Mean은 3D·광학·스타일 일관성과 주관적 품질의 평균이며, 카메라 제어는 전체 궤도 기준입니다. <b>굵게</b>는 각 열 최고.</span><span data-l="en">50 object-centric scenes. Mean averages 3D, photometric and style consistency and subjective quality; camera control is over the full orbit. <b>Bold</b> is the best in each column.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Table 1">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col">Method</th><th scope="col">3D</th><th scope="col">Photo.</th><th scope="col">Style</th><th scope="col">Subj.</th><th scope="col">Mean</th><th scope="col">Cam.</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VistaDream</th><td>0.777</td><td>0.280</td><td>0.254</td><td>0.049</td><td>0.340</td><td>0.512</td></tr>
+            <tr><th scope="row">LucidDreamer</th><td>0.875</td><td>0.185</td><td class="is-best">0.383</td><td>0.062</td><td>0.376</td><td>0.805</td></tr>
+            <tr><th scope="row">WonderWorld</th><td>0.751</td><td>0.048</td><td>0.328</td><td>0.043</td><td>0.292</td><td>0.559</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">0.896</td><td class="is-best">0.645</td><td>0.350</td><td class="is-best">0.267</td><td class="is-best">0.539</td><td class="is-best">0.914</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>

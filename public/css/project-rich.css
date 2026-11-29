@@ -233,6 +233,9 @@ html.dark {
   background: #080d15;
 }
 .rp-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+/* A square clip: keep it square and not wider than a comfortable height. */
+.rp-video-frame.is-square { max-width: 34rem; margin: 0 auto; }
+.rp-video-frame.is-square video { aspect-ratio: 1 / 1; }
 
 /* Key numbers --------------------------------------------------------------- */
 .rp-numbers {
@@ -335,6 +338,7 @@ html.dark {
   gap: 1rem;
   margin: 1.5rem 0 0;
 }
+.rp-stages.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rp-stage {
   padding: 1.25rem 1.3rem;
   border: 1px solid var(--border);
@@ -429,6 +433,9 @@ html.dark {
 .rp-table tbody .is-ours th[scope="row"] { font-weight: 650; color: var(--rp-ours); }
 .rp-table .is-best { font-weight: 700; color: var(--text); }
 .rp-table .is-second { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* All-score tables: the first data column is a score like the rest, not a muted size column. */
+.rp-table.rp-scores tbody td:nth-child(2) { text-align: right; color: var(--text-body); }
+.rp-table.rp-scores tbody td.is-best { color: var(--text); }
 
 /* Chat-replay hero ------------------------------------------------------------- */
 .ch-head { margin-bottom: 1rem; }
@@ -687,7 +694,7 @@ html.dark .qr-veil { fill: #111; }
   .rp-hero { padding: 1rem; border-radius: 16px; }
   .rp-hero-body { grid-template-columns: 1fr; }
   .rp-numbers, .rp-numbers.rp-numbers-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rp-stages, .rp-figure-pair, .rp-obs-grid { grid-template-columns: 1fr; }
+  .rp-stages, .rp-stages.is-3, .rp-figure-pair, .rp-obs-grid { grid-template-columns: 1fr; }
   .rp-step { font-size: .74rem; padding: .45rem .2rem .55rem; }
   .ch-body { grid-template-columns: 1fr; }
   .ch-chat { min-height: 0; }

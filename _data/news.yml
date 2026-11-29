@@ -25,8 +25,8 @@
   link: /projects/local-llm-parenting-chatbot/
 
 - date: "2026.04"
-  text: "Completed the project: 3D Scene Reconstruction from a Single Image"
-  text_ko: "프로젝트 완료: 단일 이미지로부터의 3D 장면 복원"
+  text: "Completed the project: Orbitable 3D Scenes from a Single Photo"
+  text_ko: "프로젝트 완료: 사진 한 장으로 둘러볼 수 있는 3D 장면"
   link: /projects/single-image-3d-scene/
 
 - date: "2026.02"
