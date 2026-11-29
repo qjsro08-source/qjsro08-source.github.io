@@ -214,7 +214,7 @@ title: Home
       </div>
       <div>
         <div class="row-label"><span data-l="en">AI / ML Frameworks and Tools</span><span data-l="ko">AI / ML 프레임워크 및 도구</span></div>
-        <div class="row-value">PyTorch, TensorFlow, ONNX, Transformers, Accelerate, DeepSpeed</div>
+        <div class="row-value">PyTorch, TensorFlow, Transformers, Accelerate, DeepSpeed</div>
       </div>
       <div>
         <div class="row-label"><span data-l="en">Infrastructure and Development Tools</span><span data-l="ko">인프라 및 개발 도구</span></div>
