@@ -151,6 +151,7 @@ html.dark {
 .rp-pt-dycoke   { fill: var(--rp-dycoke); }
 .rp-pt-omnizip  { fill: var(--rp-omnizip); }
 .rp-pt-dash     { fill: var(--rp-dash); }
+.rp-pt-vidcom2  { fill: var(--rp-fastv); }
 .rp-pt-ours     { fill: var(--rp-ours); }
 .rp-pt-ours text { fill: var(--rp-ours); font-weight: 650; font-size: 12px; }
 .rp-bracket { transition: opacity .45s ease .25s; }
