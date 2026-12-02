@@ -94,174 +94,435 @@
         that reasons better than existing models with fewer parameters, and widens what it can do by
         learning domains and skills in turn without catastrophic forgetting.
 
-    - label: 깊이가 추론을 만든다
-      label_en: Depth drives reasoning
+    - label: 분석 설정
+      label_en: Analysis setup
       text: >-
-        파라미터보다 깊이가 추론을 좌우한다는 근거는 언어와 비전 양쪽에서 따로
-        보고되었습니다. 같은 FLOPs 아래에서 파라미터를 절반으로 줄인 looped 모델이
-        non-looped 기준선의 추론 성능을 넘습니다.
+        LoopVL은 L 블록 세 번과 H 블록 한 번을 한 cycle로 묶어 두 cycle을 돕니다. 그래서 같은
+        가중치가 호출 1–8에서 거듭 쓰입니다(L은 호출 1·2·3·5·6·7, H는 호출 4·8). 다섯 도메인
+        RS(원격탐사) → Med(의료) → AD(자율주행) → Sci(과학) → Fin(금융)을 LoRA로 차례로 학습하고,
+        전환마다 이전 과제까지 배운 모델을 A, 새 과제까지 배운 모델을 B라고 부릅니다. A는 맞혔지만
+        B는 틀린 이전 과제 문항이 '잊은 문항'입니다. 분석은 세 질문을 따라갑니다. 망각은 어느 호출에
+        몰려 있는가, 왜 그 호출인가, 그리고 학습이 끝난 뒤 가중치를 고쳐서 막을 수 있는가.
       text_en: >-
-        Evidence that depth, more than parameters, drives reasoning has been reported separately for
-        language and for vision. At equal FLOPs, a looped model with half the parameters beats the
-        reasoning of a non-looped baseline.
+        LoopVL groups three passes of the L block and one of the H block into a cycle and runs two
+        cycles, so the same weights are used again across calls 1–8 (L at calls 1, 2, 3, 5, 6, 7; H at
+        calls 4 and 8). We train five domains in turn with LoRA, RS (remote sensing) → Med (medical) →
+        AD (driving) → Sci (science) → Fin (finance), and at each transition call the model trained up
+        to the previous task A and the model trained on the new task B. Earlier-task questions that A
+        answers correctly and B gets wrong are the forgotten questions. The analysis follows three
+        questions: which calls forgetting concentrates in, why those calls, and whether editing the
+        weights after training can prevent it.
+
+    - label: WHERE — 망각은 특정 호출에 몰려 있다
+      label_en: WHERE — forgetting concentrates in specific calls
+      text: >-
+        B에서 호출 하나의 가중치만 A로 되돌리고, 잊은 문항 500개 중 다시 맞히는 비율과 새 과제 test
+        400문항에서 잃는 정확도를 네 전환 모두에서 쟀습니다.
+      text_en: >-
+        In B we revert a single call to A's weights and measure, for all four transitions, how many of
+        500 forgotten questions are answered correctly again and how much accuracy the new task loses on
+        its 400 test questions.
       table:
-        head: ["모델 (층 ⊗ loop)", "파라미터", "Val. PPL ↓", "수학 문장제 ↑", "추론 프리미티브 ↑"]
+        head: ["되돌린 호출", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["24 ⊗ 1 — non-looped 기준선", "24x", "**7.40**", "29.3", "47.5"]
-          - ["12 ⊗ 2 — looped", "12x", "7.90", "**34.3**", "51.2"]
-          - ["6 ⊗ 4 — looped", "6x", "8.42", "29.8", "**56.1**"]
+          - ["1 (L)", "4 / 0.0", "3 / 0.0", "6 / −0.3", "3 / −2.0"]
+          - ["2 (L)", "4 / 0.0", "8 / 0.3", "4 / −0.2", "6 / −2.3"]
+          - ["3 (L)", "16 / 1.7", "13 / −0.2", "14 / 0.9", "13 / −4.7"]
+          - ["4 (H)", "30 / 5.5", "27 / 1.0", "34 / 2.3", "**45** / 2.7"]
+          - ["5 (L)", "11 / 1.0", "8 / 1.0", "18 / −0.9", "12 / −2.5"]
+          - ["6 (L)", "26 / 3.0", "24 / 1.3", "35 / 1.8", "19 / −1.5"]
+          - ["7 (L)", "**66** / 6.3", "**43** / 1.3", "**47** / 0.7", "25 / −2.5"]
+          - ["8 (H)", "52 / 11.5", "30 / 27.5", "45 / 9.3", "39 / 3.2"]
         caption: >-
-          Saunshi et al., Reasoning with Latent Thoughts (ICLR 2025, arXiv:2502.17416),
-          1B 규모 · 동일 FLOPs. looped 모델은 perplexity가 더 나쁜데도 추론 과제에서는
-          파라미터가 2–4배인 non-looped 기준선을 넘습니다.
+          칸은 잊은 문항 회복률(%) / 새 과제 정확도 손실(점)입니다. 굵게는 전환마다 회복이 가장 큰 호출.
       table_en:
-        head: ["Model (layers ⊗ loops)", "Params", "Val. PPL ↓", "Math word problems ↑", "Reasoning primitives ↑"]
+        head: ["Reverted call", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["24 ⊗ 1 — non-looped baseline", "24x", "**7.40**", "29.3", "47.5"]
-          - ["12 ⊗ 2 — looped", "12x", "7.90", "**34.3**", "51.2"]
-          - ["6 ⊗ 4 — looped", "6x", "8.42", "29.8", "**56.1**"]
+          - ["1 (L)", "4 / 0.0", "3 / 0.0", "6 / −0.3", "3 / −2.0"]
+          - ["2 (L)", "4 / 0.0", "8 / 0.3", "4 / −0.2", "6 / −2.3"]
+          - ["3 (L)", "16 / 1.7", "13 / −0.2", "14 / 0.9", "13 / −4.7"]
+          - ["4 (H)", "30 / 5.5", "27 / 1.0", "34 / 2.3", "**45** / 2.7"]
+          - ["5 (L)", "11 / 1.0", "8 / 1.0", "18 / −0.9", "12 / −2.5"]
+          - ["6 (L)", "26 / 3.0", "24 / 1.3", "35 / 1.8", "19 / −1.5"]
+          - ["7 (L)", "**66** / 6.3", "**43** / 1.3", "**47** / 0.7", "25 / −2.5"]
+          - ["8 (H)", "52 / 11.5", "30 / 27.5", "45 / 9.3", "39 / 3.2"]
         caption: >-
-          Saunshi et al., Reasoning with Latent Thoughts (ICLR 2025, arXiv:2502.17416), 1B scale · equal
-          FLOPs. The looped models have worse perplexity, yet on reasoning tasks they beat non-looped
-          baselines with 2–4× the parameters.
+          Cells are recovery of forgotten questions (%) / new-task accuracy loss (points). Bold marks
+          the call with the largest recovery in each transition.
+      figure:
+        src: /assets/images/projects/fig3_tradeoff.png
+        width: 1851
+        height: 1108
+        caption: >-
+          위 표를 그린 그래프. 위는 이전 과제의 잊은 문항 회복률, 아래는 새 과제 정확도 손실이며,
+          파란 점은 L 호출, 주황 점은 H 호출입니다.
+        caption_en: >-
+          The table above as a plot: recovery of forgotten earlier-task questions (top) and new-task
+          accuracy loss (bottom); blue points are L calls, orange points H calls.
 
     - text: >-
-        비전·언어 쪽에서도 같은 경향이 나타납니다. LoopVL-1B는 학습 토큰이 수십 배
-        적은데도 추론 벤치마크에서 2–4B급 모델들을 앞섭니다.
+        네 전환 모두 회복이 큰 호출은 4·7·8이고, 작은 호출은 1·2(그다음 5)입니다. 같은 L 가중치인데도
+        호출 7은 호출 1보다 8~16배 많이 회복됩니다. 호출 8은 새 과제 손실이 가장 커서(3.2~27.5점)
+        새 과제가 배운 것이 가장 많이 실린 호출이고, 호출 7과 4는 회복에 비해 새 과제 손실이 작습니다.
+        1등 호출은 고정되어 있지 않아, 세 전환에서는 호출 7, Sci→Fin에서는 호출 4입니다. 여러 호출을
+        묶어 되돌리면 cycle 2가 cycle 1보다 1.5~2.3배 많이 회복됩니다.
       text_en: >-
-        The same holds for vision-language. LoopVL-1B is trained on tens of times fewer tokens, yet it
-        beats 2–4B models on reasoning benchmarks.
+        In all four transitions the calls with the most recovery are 4, 7 and 8, and the least are 1
+        and 2 (then 5). Though they share the same L weights, call 7 recovers 8–16× more than call 1.
+        Call 8 also costs the new task the most (3.2–27.5 points), so it carries most of what the new
+        task learned, while calls 7 and 4 cost the new task little for how much they recover. The top
+        call is not fixed: call 7 in three transitions, call 4 in Sci→Fin. Reverting groups of calls,
+        cycle 2 recovers 1.5–2.3× more than cycle 1.
       table:
-        head: ["모델", "학습 토큰", "MathVision ↑", "MMK12-Math ↑", "MMMU-Pro ↑", "MMStar ↑"]
+        head: ["되돌린 호출", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["**LoopVL-1B**", "0.14T", "**38.49**", "**61.60**", "**38.67**", "**63.47**"]
-          - ["Qwen3.5-2B", "36T", "38.40", "35.00", "24.90", "55.10"]
-          - ["InternVL3.5-4B", "36.38T", "22.04", "54.80", "38.30", "63.20"]
-          - ["gemma-4 E4B-it", "11T", "19.64", "37.40", "33.06", "51.13"]
-          - ["LFM2.5-VL-1.6B", "28.1T", "16.51", "30.80", "24.22", "48.53"]
+          - ["cycle 1 전체", "38 / 7.5", "34 / 1.0", "41 / 5.1", "52 / −4.7"]
+          - ["cycle 2 전체", "90 / 24.5", "76 / 36.8", "89 / 18.1", "77 / 6.5"]
+          - ["4 + 7", "76 / 11.8", "59 / 3.3", "55 / 5.0", "62 / 2.0"]
+          - ["4 + 6 + 7", "78 / 19.2", "64 / 13.0", "62 / 12.0", "72 / 7.5"]
+          - ["8번만 빼고 전부", "81 / 25.8", "71 / 19.0", "69 / 18.5", "86 / 9.8"]
+        caption: >-
+          여러 호출을 함께 되돌렸을 때. 칸은 회복률(%) / 새 과제 정확도 손실(점).
       table_en:
-        head: ["Model", "Training tokens", "MathVision ↑", "MMK12-Math ↑", "MMMU-Pro ↑", "MMStar ↑"]
+        head: ["Reverted calls", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["**LoopVL-1B**", "0.14T", "**38.49**", "**61.60**", "**38.67**", "**63.47**"]
-          - ["Qwen3.5-2B", "36T", "38.40", "35.00", "24.90", "55.10"]
-          - ["InternVL3.5-4B", "36.38T", "22.04", "54.80", "38.30", "63.20"]
-          - ["gemma-4 E4B-it", "11T", "19.64", "37.40", "33.06", "51.13"]
-          - ["LFM2.5-VL-1.6B", "28.1T", "16.51", "30.80", "24.22", "48.53"]
+          - ["All of cycle 1", "38 / 7.5", "34 / 1.0", "41 / 5.1", "52 / −4.7"]
+          - ["All of cycle 2", "90 / 24.5", "76 / 36.8", "89 / 18.1", "77 / 6.5"]
+          - ["4 + 7", "76 / 11.8", "59 / 3.3", "55 / 5.0", "62 / 2.0"]
+          - ["4 + 6 + 7", "78 / 19.2", "64 / 13.0", "62 / 12.0", "72 / 7.5"]
+          - ["All but 8", "81 / 25.8", "71 / 19.0", "69 / 18.5", "86 / 9.8"]
+        caption: >-
+          Reverting several calls together. Cells are recovery (%) / new-task accuracy loss (points).
 
-    - label: 벤치마크
-      label_en: Benchmark
-      text: >-
-        MLLM-CL(arXiv:2506.05453)을 씁니다. 두 트랙으로 나뉘는데, DCL은 서로 다른
-        도메인 지식을 차례로 쌓는 IID 설정이고, ACL은 모델의 기본 능력 자체를 차례로
-        키우는 non-IID 설정입니다. 학습 순서는 표의 위에서 아래 순입니다.
+    - text: >-
+        반대 방향으로도 확인했습니다. A에 B의 가중치를 일부 호출에만 넣고, 잊은 문항 500개(A는 모두
+        정답) 중 틀리게 된 수를 셉니다. cycle 2에 넣을 때가 2~6배 크므로, 뒤쪽 호출 자체가 원래
+        민감한 것이지 앞쪽 변화가 뒤에서 드러나는 것이 주된 원인은 아닙니다. 이 방향에서는 호출 7과
+        8이 비슷합니다.
       text_en: >-
-        We use MLLM-CL (arXiv:2506.05453). It has two tracks: DCL adds knowledge of different domains in
-        turn (IID), and ACL grows the model's core skills in turn (non-IID). Tasks are learned from the
-        top of each table down.
+        We also checked the reverse direction: put B's weights into A at only some calls and count how
+        many of the 500 forgotten questions (all correct in A) turn wrong. Patching cycle 2 does 2–6×
+        more damage, so the later calls are sensitive in themselves; earlier changes surfacing later is
+        not the main cause. In this direction calls 7 and 8 are about equal.
       table:
-        head: ["DCL — 도메인", "과제", "학습 / 평가", "출처"]
+        head: ["B를 넣은 호출", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["RS — 원격탐사", "위성·항공 영상 VQA", "60k / 10k", "RSVQA"]
-          - ["Med — 의료", "병리 영상 VQA", "22.8k / 9.8k", "PathVQA"]
-          - ["AD — 자율주행", "주행 장면 QA", "60k / 10k", "DriveLM"]
-          - ["Sci — 과학", "도표·지도 과학 QA", "33.4k / 8.2k", "AI2D, SciVerse, MapQA, TQA"]
-          - ["Fin — 금융", "주식 차트 QA", "60k / 10k", "StockQA (FinVis 재작성)"]
+          - ["cycle 1 전체", "52", "121", "55", "115"]
+          - ["cycle 2 전체", "308", "329", "294", "233"]
+          - ["4", "26", "83", "51", "59"]
+          - ["6", "24", "43", "53", "68"]
+          - ["7", "108", "143", "89", "82"]
+          - ["8", "94", "145", "157", "70"]
+        caption: >-
+          잊은 문항 500개 중 틀리게 된 수.
       table_en:
-        head: ["DCL — domain", "Task", "Train / test", "Source"]
+        head: ["Calls given B", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["RS — remote sensing", "Satellite and aerial image VQA", "60k / 10k", "RSVQA"]
-          - ["Med — medical", "Pathology image VQA", "22.8k / 9.8k", "PathVQA"]
-          - ["AD — autonomous driving", "Driving-scene QA", "60k / 10k", "DriveLM"]
-          - ["Sci — science", "Science QA on diagrams and maps", "33.4k / 8.2k", "AI2D, SciVerse, MapQA, TQA"]
-          - ["Fin — finance", "Stock-chart QA", "60k / 10k", "StockQA (rewritten from FinVis)"]
+          - ["All of cycle 1", "52", "121", "55", "115"]
+          - ["All of cycle 2", "308", "329", "294", "233"]
+          - ["4", "26", "83", "51", "59"]
+          - ["6", "24", "43", "53", "68"]
+          - ["7", "108", "143", "89", "82"]
+          - ["8", "94", "145", "157", "70"]
+        caption: >-
+          Forgotten questions (out of 500) that turn wrong.
+
+    - text: >-
+        이 민감도는 학습 전부터 있습니다. 학습 전 모델에서 한 과제의 gradient 방향으로 가중치를 옮기되
+        한 호출에서만 적용하고, 다른 네 과제의 loss 증가를 쟀습니다. 다섯 과제 모두 호출 8이 가장 크고
+        그다음 4·7이며, 호출 1·2·5는 0 근처입니다. 같은 크기의 무작위 방향은 어느 호출에서도 0.08
+        이하여서, 과제 방향이라서 나타나는 현상입니다.
+      text_en: >-
+        The sensitivity is there before training. In the pre-trained model we move the weights along one
+        task's gradient, applied at a single call only, and measure the loss increase on the other four
+        tasks. For all five tasks call 8 is largest, then 4 and 7, while calls 1, 2 and 5 stay near 0. A
+        random direction of the same size stays at 0.08 or below at every call, so the effect comes from
+        the task direction.
+      table:
+        head: ["옮긴 방향", "1", "2", "3", "4", "5", "6", "7", "8"]
+        rows:
+          - ["RS", "−0.0", "−0.4", "−0.3", "−0.0", "−0.2", "−0.3", "+0.4", "**+5.0**"]
+          - ["Med", "+0.2", "−0.6", "−0.3", "+1.0", "−0.3", "+1.3", "+2.4", "**+8.9**"]
+          - ["AD", "−0.4", "−0.2", "+0.4", "+4.8", "−0.3", "+0.9", "+3.5", "**+6.5**"]
+          - ["Sci", "−0.3", "−0.5", "+0.3", "+2.6", "−0.4", "+1.1", "+2.4", "**+4.2**"]
+          - ["Fin", "−0.3", "−0.5", "−0.5", "+2.2", "+0.1", "−0.2", "+1.6", "**+3.0**"]
+        caption: >-
+          학습 전 모델, 열은 가중치를 옮긴 호출. 칸은 다른 네 과제의 loss 증가.
+      table_en:
+        head: ["Direction", "1", "2", "3", "4", "5", "6", "7", "8"]
+        rows:
+          - ["RS", "−0.0", "−0.4", "−0.3", "−0.0", "−0.2", "−0.3", "+0.4", "**+5.0**"]
+          - ["Med", "+0.2", "−0.6", "−0.3", "+1.0", "−0.3", "+1.3", "+2.4", "**+8.9**"]
+          - ["AD", "−0.4", "−0.2", "+0.4", "+4.8", "−0.3", "+0.9", "+3.5", "**+6.5**"]
+          - ["Sci", "−0.3", "−0.5", "+0.3", "+2.6", "−0.4", "+1.1", "+2.4", "**+4.2**"]
+          - ["Fin", "−0.3", "−0.5", "−0.5", "+2.2", "+0.1", "−0.2", "+1.6", "**+3.0**"]
+        caption: >-
+          Pre-trained model; columns are the call the weights were moved at. Cells are the loss
+          increase on the other four tasks.
+
+    - text: >-
+        다른 looped 모델에서도 모양이 같습니다. Inkling 2 Mini는 가운데 12층을 세 번 통과합니다. 다섯
+        과제를 순차 LoRA 학습한 뒤 통과 하나만 되돌리면, 마지막 통과는 회복이 크지만 새 과제 손실도
+        크고, 마지막 직전 통과는 회복이 크면서 새 과제 손실이 작으며, 첫 통과는 영향이 작습니다.
+        LoopVL의 호출 8 / 7 / 1과 같은 관계입니다.
+      text_en: >-
+        Another looped model shows the same shape. Inkling 2 Mini passes its middle 12 layers three
+        times. After sequential LoRA training on the five tasks, reverting a single pass shows that the
+        last pass recovers a lot but costs the new task a lot, the second-to-last recovers a lot at
+        little cost, and the first matters little: the same relation as LoopVL's calls 8, 7 and 1.
+      table:
+        head: ["전환", "통과 1", "통과 2", "통과 3"]
+        rows:
+          - ["RS→Med", "35% / 0.0", "79% / 1.75", "91% / 12.25"]
+          - ["Med→AD", "26% / 1.75", "72% / 8.0", "94% / 23.0"]
+          - ["AD→Sci", "21% / 0.0", "63% / 1.25", "82% / 3.0"]
+          - ["Sci→Fin", "27% / 0.0", "52% / −0.25", "41% / −0.75"]
+        caption: >-
+          Inkling 2 Mini. 칸은 잊은 문항의 loss 회복 / 새 과제 정확도 손실(점).
+      table_en:
+        head: ["Transition", "Pass 1", "Pass 2", "Pass 3"]
+        rows:
+          - ["RS→Med", "35% / 0.0", "79% / 1.75", "91% / 12.25"]
+          - ["Med→AD", "26% / 1.75", "72% / 8.0", "94% / 23.0"]
+          - ["AD→Sci", "21% / 0.0", "63% / 1.25", "82% / 3.0"]
+          - ["Sci→Fin", "27% / 0.0", "52% / −0.25", "41% / −0.75"]
+        caption: >-
+          Inkling 2 Mini. Cells are loss recovery on forgotten questions / new-task accuracy loss
+          (points).
+
+    - label: WHY — 차이를 만드는 것은 전달이다
+      label_en: WHY — transmission makes the difference
+      text: >-
+        호출별 차이를 세 요인으로 나눴습니다. 크기는 그 호출의 출력이 변한 양, 전달은 그 변화가 최종
+        출력의 답 위치에 남는 비율, 방향은 실제 변화가 같은 크기의 무작위 변화보다 얼마나 해로운지입니다.
+        호출 간 출력 변화의 크기는 거의 같고, 회복 순서와 꾸준히 맞는 것은 전달뿐입니다. 호출별 차이를
+        만드는 것은 그 변화가 최종 출력까지 얼마나 전달되는가입니다. 다만 호출 8은 전달이 가장 높지만,
+        두 전환에서는 호출 7의 회복이 더 큽니다.
+      text_en: >-
+        We split the per-call difference into three factors: size, how much that call's output changes;
+        transmission, how much of that change survives to the answer position of the final output; and
+        direction, how much more harmful the actual change is than a random change of the same size.
+        Output changes are about the same size across calls, and only transmission tracks the recovery
+        order consistently: what separates the calls is how far their change carries to the final
+        output. Call 8 has the highest transmission, yet in two transitions call 7 recovers more.
+      table:
+        head: ["호출", "1", "2", "3", "4", "5", "6", "7", "8"]
+        rows:
+          - ["크기", "0.25", "0.23", "0.24", "0.33", "0.25", "0.28", "0.23", "0.29"]
+          - ["전달", "0.17", "0.18", "0.25", "0.50", "0.18", "0.21", "0.39", "1.00"]
+          - ["방향", "1.6", "1.8", "1.8", "2.0", "2.3", "2.7", "2.0", "1.0"]
+      table_en:
+        head: ["Call", "1", "2", "3", "4", "5", "6", "7", "8"]
+        rows:
+          - ["Size", "0.25", "0.23", "0.24", "0.33", "0.25", "0.28", "0.23", "0.29"]
+          - ["Transmission", "0.17", "0.18", "0.25", "0.50", "0.18", "0.21", "0.39", "1.00"]
+          - ["Direction", "1.6", "1.8", "1.8", "2.0", "2.3", "2.7", "2.0", "1.0"]
 
     - table:
-        head: ["ACL — 능력", "과제", "학습", "평가셋"]
+        head: ["요인", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["OCR", "문자 인식", "128.1k", "OCRBench"]
-          - ["M&L — 수학·논리", "수식·논리 추론", "526.1k", "MathVista"]
-          - ["VP — 시각 지각", "개수 세기 등 지각 과제", "119.9k", "CV-Bench (Counting)"]
-          - ["GUI — 에이전트", "화면 이해·조작", "147.3k", "MMTBench-GUI"]
+          - ["크기", "0.83", "0.59", "0.10", "0.33"]
+          - ["**전달**", "**0.90**", "**0.90**", "**0.69**", "**0.95**"]
+          - ["방향", "0.23", "0.16", "0.12", "−0.31"]
         caption: >-
-          지표는 네 가지입니다. MFT는 각 task를 막 배운 직후 정확도의 평균, MFN은
-          전체 순차 학습을 끝낸 뒤 모든 task 정확도의 평균, MAA는 매 단계마다의 평균
-          정확도를 다시 평균한 값, BWT는 최종 정확도와 학습 직후 정확도의 차이입니다.
+          각 요인과 호출별 회복률의 순위 상관.
       table_en:
-        head: ["ACL — skill", "Task", "Train", "Test set"]
+        head: ["Factor", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin"]
         rows:
-          - ["OCR", "Text recognition", "128.1k", "OCRBench"]
-          - ["M&L — math & logic", "Math and logical reasoning", "526.1k", "MathVista"]
-          - ["VP — visual perception", "Perception tasks such as counting", "119.9k", "CV-Bench (Counting)"]
-          - ["GUI — agent", "Screen understanding and operation", "147.3k", "MMTBench-GUI"]
+          - ["Size", "0.83", "0.59", "0.10", "0.33"]
+          - ["**Transmission**", "**0.90**", "**0.90**", "**0.69**", "**0.95**"]
+          - ["Direction", "0.23", "0.16", "0.12", "−0.31"]
         caption: >-
-          Four metrics: MFT averages each task's accuracy right after it is learned; MFN averages every
-          task's accuracy after the whole sequence; MAA averages the mean accuracy over learned tasks
-          after each step; BWT is the change from just-learned to final accuracy.
+          Rank correlation of each factor with per-call recovery.
 
-    - label: 학습 설정
-      label_en: Training setup
-      text: >-
-        LoopVL 백본을 얼리고 어텐션의 q, k, v, o 투영에만 LoRA(r = 32)를 걸어 task를
-        차례로 학습합니다. looped 구조에서는 같은 어댑터가 반복 호출마다 다시 적용되므로,
-        non-looped 백본과 같은 rank라도 실제로 관여하는 횟수가 다릅니다.
+    - text: >-
+        전달률은 출력까지의 거리가 아니라 cycle 안의 위치를 따릅니다. 학습 전 모델에서 cycle을 세 번으로
+        늘려(호출 12개) 재면, 각 cycle의 끝(호출 4·8·12)에서 가장 높고 cycle 안에서 뒤로 갈수록 오릅니다.
+        출력에서 먼 호출 4가 호출 12보다 낮지 않습니다. Ouro-1.4B와 Inkling 2 Mini에서는 앞쪽 반복의
+        변화가 더 많이 남아, '출력에 가까울수록 더 전달된다'는 세 모델 어디에서도 성립하지 않습니다.
       text_en: >-
-        We freeze the LoopVL backbone and train LoRA (r = 32) only on the attention q, k, v and o
-        projections, one task after another. In a looped model the same adapter is applied again at
-        every iteration, so at the same rank it acts a different number of times than in a non-looped
-        backbone.
-
-    - label: 결과 — DCL (진행 중)
-      label_en: Results — DCL (ongoing)
-      text: >-
-        5개 도메인을 RS → Med → AD → Sci → Fin 순서로 차례로 학습한 뒤, 마지막 Fin 체크포인트로 전 도메인을 평가했습니다.
-        순차 학습 방법은 두 가지를 비교했습니다. LoRA-FT는 하나의 LoRA 어댑터를 task마다 이어서 학습하는
-        가장 기본적인 방법이고, O-LoRA는 새 task의 LoRA를 이전 task들의 LoRA 부분공간과 직교하도록 학습해
-        task 사이의 간섭을 줄이는 continual learning 방법입니다.
-      text_en: >-
-        We trained the five domains in the order RS → Med → AD → Sci → Fin and evaluated all of them
-        with the final Fin checkpoint. We compared two sequential methods: LoRA-FT, the basic approach
-        that keeps training one LoRA adapter task after task, and O-LoRA, a continual learning method
-        that learns each new task's LoRA orthogonal to the earlier tasks' LoRA subspaces to reduce
-        interference between tasks.
+        Transmission follows position within a cycle, not distance to the output. Measured in the
+        pre-trained model with three cycles (12 calls), it peaks at the end of each cycle (calls 4, 8,
+        12) and rises toward the end within a cycle; call 4, far from the output, is no lower than call
+        12. In Ouro-1.4B and Inkling 2 Mini, changes in earlier iterations survive more, so "closer to
+        the output means more transmission" holds in none of the three models.
       table:
-        head: ["Method", "RS", "Med", "AD", "Sci", "Fin", "MFT ↑", "MFN ↑", "MAA ↑", "BWT ↑"]
+        head: ["과제", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
         rows:
-          - ["LLaVA-1.5-7B · Zero-shot", "32.29", "28.28", "15.59", "35.55", "62.56", "34.85", "—", "—", "—"]
-          - ["LLaVA-1.5-7B · LoRA-FT", "69.65", "41.59", "25.43", "40.88", "87.45", "64.98", "53.00", "61.13", "−14.97"]
-          - ["LoopVL · Zero-shot", "38.83", "29.86", "14.89", "40.16", "58.28", "36.40", "—", "—", "—"]
-          - ["LoopVL · LoRA-FT", "73.34", "**46.65**", "**40.78**", "**57.48**", "**82.96**", "**70.54**", "**60.24**", "**66.85**", "**−12.87**"]
-          - ["LoopVL · O-LoRA", "**78.19**", "41.98", "36.42", "48.85", "78.82", "67.67", "56.85", "64.88", "−13.53"]
+          - ["RS", "0.44", "0.58", "0.68", "**0.99**", "0.49", "0.48", "0.71", "**0.94**", "0.32", "0.41", "0.64", "**1.00**"]
+          - ["Sci", "0.77", "0.99", "1.11", "**1.54**", "0.71", "0.73", "0.98", "**1.19**", "0.44", "0.50", "0.71", "**1.00**"]
+          - ["Fin", "0.91", "1.10", "1.32", "**1.87**", "0.85", "0.95", "1.28", "**1.28**", "0.46", "0.53", "0.71", "**1.00**"]
         caption: >-
-          LLaVA 두 행은 MLLM-CL 논문 Table 2의 보고값이고, LoopVL 세 행이 우리 실측값입니다.
-          도메인 칸은 순차 학습을 모두 끝낸 뒤의 점수(Last Accuracy)이며 그 평균이 MFN입니다.
-          BWT는 점수 차이(%p)로 0에 가까울수록 좋고, 굵게는 LoopVL 실측 중 최고값입니다.
-        caption_en: >-
-          The two LLaVA rows are reported in Table 2 of the MLLM-CL paper; the three LoopVL rows are our
-          measurements. Domain columns are scores after the whole sequence (Last Accuracy), and their mean
-          is MFN. BWT is a score difference (%p), better closer to 0; bold marks the best of our LoopVL
-          runs.
+          학습 전 모델, cycle 3번(호출 12개). 호출 12를 1로 둔 전달률이며, 굵게는 각 cycle의 끝.
+      table_en:
+        head: ["Task", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+        rows:
+          - ["RS", "0.44", "0.58", "0.68", "**0.99**", "0.49", "0.48", "0.71", "**0.94**", "0.32", "0.41", "0.64", "**1.00**"]
+          - ["Sci", "0.77", "0.99", "1.11", "**1.54**", "0.71", "0.73", "0.98", "**1.19**", "0.44", "0.50", "0.71", "**1.00**"]
+          - ["Fin", "0.91", "1.10", "1.32", "**1.87**", "0.85", "0.95", "1.28", "**1.28**", "0.46", "0.53", "0.71", "**1.00**"]
+        caption: >-
+          Pre-trained model, three cycles (12 calls). Transmission relative to call 12 = 1; bold marks
+          the end of each cycle.
 
-    - label: 분석 — stability가 다음 과제
-      label_en: Analysis — stability is next
-      text: >-
-        LoopVL은 새 도메인을 잘 받아들입니다. 각 task를 막 배운 직후의 평균(MFT)은 LoRA-FT 기준 70.54이고,
-        순차 학습을 모두 끝낸 뒤의 평균(MFN)도 60.24로 7배 큰 LLaVA-1.5-7B(53.00)보다 7.2점 높습니다.
-        반면 BWT는 LoRA-FT −12.87, O-LoRA −13.53으로, 앞서 배운 도메인의 점수가 마지막까지 약 13점 떨어집니다.
-        두 방법 모두 loop-aware하지 않기 때문입니다. looped 구조에서는 같은 어댑터가 반복 호출마다 다시 적용되어
-        새 task를 위한 업데이트가 모든 반복에 한꺼번에 반영되는데, 기존 방법들은 이를 레이어를 한 번씩만 통과하는
-        구조처럼 다룹니다. task 간 간섭을 막도록 설계된 O-LoRA도 BWT를 개선하지 못했습니다.
-        새 지식을 받아들이는 plasticity는 충분하고, 이전 지식을 지키는 stability를 보완하는 loop-aware
-        continual learning 방법이 다음 단계입니다.
+    - text: >-
+        망각 순서를 가장 잘 맞히는 신호는 이전 과제 gradient와 실제 가중치 변화의 곱입니다. 호출별 순서는
+        네 전환 모두 잘 맞고, 1등 호출은 두 전환에서 맞습니다. 호출별 값의 합은 실제 loss 증가의
+        2.5~4.3배라, 양이 아니라 순서를 고르는 신호로 씁니다. Inkling 2 Mini에서도 세 전환에서 통과
+        1 < 2 < 3 순서가 실제 회복과 맞았고, 무작위 민감도는 이 순서를 틀렸습니다.
       text_en: >-
-        LoopVL takes in new domains well. The average right after learning each task (MFT) is 70.54 with
-        LoRA-FT, and the average after the whole sequence (MFN) is 60.24, 7.2 points above LLaVA-1.5-7B
-        (53.00), a model seven times larger. BWT, however, is −12.87 for LoRA-FT and −13.53 for O-LoRA:
-        earlier domains lose about 13 points by the end. Neither method is loop-aware. In a looped model
-        the same adapter is reapplied at every iteration, so an update for a new task lands on every
-        iteration at once, yet existing methods treat the model as if each layer were passed only once.
-        Even O-LoRA, built to prevent interference between tasks, did not improve BWT. Plasticity,
-        taking in new knowledge, is sufficient; the next step is a loop-aware continual learning method
-        that adds stability, keeping what was learned.
+        The signal that best predicts the forgetting order is the earlier task's gradient times the
+        actual weight change. It gets the per-call order right in all four transitions and the top call
+        in two. Summed over calls it is 2.5–4.3× the actual loss increase, so it serves to rank calls,
+        not to size the damage. In Inkling 2 Mini it also matched the actual recovery order pass 1 < 2
+        < 3 in three transitions, where random sensitivity got the order wrong.
+      table:
+        head: ["신호", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin", "계산 시점"]
+        rows:
+          - ["**이전 과제 gradient × 실제 가중치 변화**", "**0.99**", "**0.97**", "**0.98**", "**0.95**", "새 과제 학습 후"]
+          - ["이전 과제 gradient 크기", "0.97", "0.78", "0.93", "0.71", "새 과제 학습 전"]
+          - ["전달률 (무작위 민감도)", "0.90", "0.90", "0.69", "0.95", "새 과제 학습 전"]
+        caption: >-
+          각 신호와 호출별 회복률의 순위 상관.
+      table_en:
+        head: ["Signal", "RS→Med", "Med→AD", "AD→Sci", "Sci→Fin", "Available"]
+        rows:
+          - ["**Earlier-task gradient × actual weight change**", "**0.99**", "**0.97**", "**0.98**", "**0.95**", "after new-task training"]
+          - ["Earlier-task gradient size", "0.97", "0.78", "0.93", "0.71", "before new-task training"]
+          - ["Transmission (random sensitivity)", "0.90", "0.90", "0.69", "0.95", "before new-task training"]
+        caption: >-
+          Rank correlation of each signal with per-call recovery.
+
+    - text: >-
+        공유 가중치의 gradient는 호출별 성분의 합입니다. RS 학습 후 모델에서 Med gradient를 호출별로
+        나누면, L의 호출별 성분 사이 cosine은 인접 호출 0.13~0.40, 떨어진 호출 0.01~0.09이고 H의 두
+        호출은 0.11입니다. 같은 가중치가 호출 위치마다 거의 독립적인 학습 신호를 받습니다. 실제로
+        민감한 가중치 집합도 호출마다 다릅니다. 겹치지 않는 RS 1,000문항 두 세트로 가중치별·호출별
+        민감도(gradient² 평균)를 구해 상위 1%를 비교하면, 호출 간 겹침(9~61%)이 측정 잡음 수준(75~82%)보다
+        훨씬 낮습니다. 민감한 가중치는 행·열에 몰려 있어, 상위 1% 가중치의 63~72%가 상위 5% 행 안에,
+        41~51%가 상위 5% 열 안에 들어갑니다.
+      text_en: >-
+        The gradient of a shared weight is the sum of per-call components. Splitting the Med gradient
+        by call in the model after RS training, the cosine between L components is 0.13–0.40 for
+        adjacent calls and 0.01–0.09 for distant ones, and 0.11 between H's two calls: the same weight
+        gets an almost independent learning signal at each call. The sensitive weights differ by call
+        too. Computing per-weight, per-call sensitivity (mean gradient²) on two disjoint sets of 1,000
+        RS questions and comparing the top 1%, overlap between calls (9–61%) is far below the
+        measurement-noise level (75–82%). Sensitive weights cluster in rows and columns: 63–72% of the
+        top 1% fall in the top 5% of rows, and 41–51% in the top 5% of columns.
+      table:
+        head: ["비교", "상위 1% 겹침"]
+        rows:
+          - ["같은 호출, 다른 문항 세트 (측정 잡음)", "75~82%"]
+          - ["L 호출 5 대 6", "59~61%"]
+          - ["L 호출 6 대 7", "43~45%"]
+          - ["L 호출 1 대 7", "9~11%"]
+          - ["H 호출 4 대 8", "15%"]
+      table_en:
+        head: ["Comparison", "Top-1% overlap"]
+        rows:
+          - ["Same call, different question sets (noise)", "75–82%"]
+          - ["L calls 5 vs 6", "59–61%"]
+          - ["L calls 6 vs 7", "43–45%"]
+          - ["L calls 1 vs 7", "9–11%"]
+          - ["H calls 4 vs 8", "15%"]
+
+    - label: 학습 후 가중치를 고치는 것으로는 부족하다
+      label_en: Editing weights after training is not enough
+      text: >-
+        망각이 몰린 호출을 찾았으니, 학습이 끝난 뒤 그 부분만 되돌리거나 섞는 방법을 RS→Med에서
+        시험했습니다. 호출을 통째로 되돌리면 이전 과제는 돌아오지만 새 과제를 더 크게 잃습니다.
+      text_en: >-
+        Having found where forgetting concentrates, we tried reverting or blending only those parts
+        after training, on RS→Med. Reverting whole calls brings the earlier task back but costs the new
+        task even more.
+      table:
+        head: ["구성", "RS", "Med", "평균"]
+        rows:
+          - ["전부 B", "76.07", "63.1", "69.6"]
+          - ["호출 7만 A", "79.70", "58.1", "68.9"]
+          - ["호출 8만 A", "78.94", "51.2", "65.1"]
+          - ["호출 7, 8 둘 다 A", "80.99", "43.6", "62.3"]
+          - ["전부 A", "80.87", "32.5", "56.7"]
+      table_en:
+        head: ["Configuration", "RS", "Med", "Mean"]
+        rows:
+          - ["All B", "76.07", "63.1", "69.6"]
+          - ["Only call 7 from A", "79.70", "58.1", "68.9"]
+          - ["Only call 8 from A", "78.94", "51.2", "65.1"]
+          - ["Calls 7 and 8 from A", "80.99", "43.6", "62.3"]
+          - ["All A", "80.87", "32.5", "56.7"]
+
+    - text: >-
+        위치를 골라 섞어도 전체를 균일하게 섞는 것과 같습니다. 학습 없이 A와 B를 섞기만 해도 평균이 약
+        1점 오르지만, 위치를 고르는 이점은 없습니다. 균일 혼합 85%(평균 70.6)가 앞으로의 방법이 넘어야 할
+        기준선입니다.
+      text_en: >-
+        Blending at chosen positions does the same as blending everything uniformly. Simply mixing A and
+        B without training raises the mean by about a point, but choosing positions adds nothing. The
+        uniform 85% blend (mean 70.6) is the baseline a new method has to beat.
+      table:
+        head: ["구성 (B의 비중)", "RS", "Med", "평균"]
+        rows:
+          - ["호출 7만 50%", "78.76", "62.4", "**70.6**"]
+          - ["전체 균일 85%", "78.23", "62.9", "**70.6**"]
+          - ["전체 균일 90%", "77.75", "63.3", "70.5"]
+      table_en:
+        head: ["Configuration (share of B)", "RS", "Med", "Mean"]
+        rows:
+          - ["Call 7 only, 50%", "78.76", "62.4", "**70.6**"]
+          - ["Uniform, 85%", "78.23", "62.9", "**70.6**"]
+          - ["Uniform, 90%", "77.75", "63.3", "70.5"]
+
+    - text: >-
+        망각의 큰 부분은 RS가 쓰는 소수의 입력 방향에서 생깁니다. B의 가중치 변화 중 RS 입력 에너지의
+        일정 비율을 차지하는 방향 성분만 학습 없이 제거하면, 30% 공간은 층마다 방향 1~2개(전체 차원의
+        약 0.1%)뿐인데 잊은 문항 301개가 돌아옵니다. 그러나 Med도 같은 방향을 써서, 90%를 보호하면 보호
+        공간 밖에 남는 Med 입력 에너지는 18%뿐입니다. 이렇게 사후에 제거해도 평균은 균일 혼합(70.6)을
+        넘지 못합니다.
+      text_en: >-
+        Much of the forgetting comes from a few input directions RS relies on. Removing, without
+        training, only the part of B's weight change that lies in directions holding a given share of
+        RS input energy, the 30% subspace is just 1–2 directions per layer (about 0.1% of the
+        dimensions), yet 301 forgotten questions come back. But Med uses the same directions: protecting
+        90% leaves only 18% of Med's input energy outside the protected space. Removed after the fact
+        like this, the mean still does not beat the uniform blend (70.6).
+      table:
+        head: ["제거한 방향 (RS 입력 에너지 비율)", "RS", "Med", "잊은 735문항 중 회복"]
+        rows:
+          - ["없음 (B)", "76.07", "63.1", "0"]
+          - ["30%", "78.20", "61.9", "301"]
+          - ["50%", "78.46", "61.7", "333"]
+          - ["70%", "79.68", "60.6", "419"]
+          - ["90%", "80.87", "48.5", "629"]
+      table_en:
+        head: ["Directions removed (share of RS input energy)", "RS", "Med", "Recovered of 735 forgotten"]
+        rows:
+          - ["None (B)", "76.07", "63.1", "0"]
+          - ["30%", "78.20", "61.9", "301"]
+          - ["50%", "78.46", "61.7", "333"]
+          - ["70%", "79.68", "60.6", "419"]
+          - ["90%", "80.87", "48.5", "629"]
+
+    - text: >-
+        가중치를 골라서 분리하기도 어렵습니다. MLP 가중치 일부만 바꾼다고 하고 근사 계산하면(전체를
+        바꿀 때 = 1), 새 과제 학습은 극소수 가중치에 몰려 있지만 같은 가중치가 이전 과제 피해도 거의
+        전부 만듭니다.
+      text_en: >-
+        Separating by choosing weights is hard as well. In an approximate calculation where only part of
+        the MLP weights change (changing all of them = 1), new-task learning sits in very few weights,
+        but those same weights cause almost all of the damage to the earlier task.
+      table:
+        head: ["고르는 기준", "고른 비율", "새 과제 이득", "이전 과제 피해"]
+        rows:
+          - ["새 과제 gradient가 큰 순", "1%", "0.73", "1.00"]
+          - ["새 과제 gradient ÷ 이전 과제 민감도", "1%", "0.21", "0.11"]
+          - ["새 과제 gradient ÷ 이전 과제 민감도", "10%", "0.57", "0.35"]
+      table_en:
+        head: ["Selection rule", "Share chosen", "New-task gain", "Earlier-task damage"]
+        rows:
+          - ["Largest new-task gradient", "1%", "0.73", "1.00"]
+          - ["New-task gradient ÷ earlier-task sensitivity", "1%", "0.21", "0.11"]
+          - ["New-task gradient ÷ earlier-task sensitivity", "10%", "0.57", "0.35"]
 
     - label: 결과 — ACL (진행 중)
       label_en: Results — ACL (ongoing)

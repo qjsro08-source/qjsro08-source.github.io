@@ -4,7 +4,8 @@
 
   A project that needs tables interleaved with its prose uses `sections`
   instead of problem/approach/result: an ordered list of { label, text,
-  table }, rendered in the order given.
+  table, figure }, rendered in the order given. figure is { src, caption,
+  caption_en, width, height } and sits under the section's table.
 
   Three modes, so the list and the detail page never drift apart:
     compact=true  the list card: thumbnail, title, English
@@ -81,6 +82,16 @@
     <div data-l="ko">{% include proj-table.html t=sec.table %}</div>
     <div data-l="en">{% include proj-table.html t=sec.table_en %}</div>
     {% elsif sec.table %}{% include proj-table.html t=sec.table %}{% endif %}
+    {% if sec.figure %}
+    {% assign fsrc = sec.figure.src %}
+    {% unless fsrc contains '://' %}{% assign fsrc = sec.figure.src | relative_url %}{% endunless %}
+    <figure class="proj-sec-figure">
+      <a href="{{ fsrc }}" target="_blank" rel="noopener">
+        <img src="{{ fsrc }}" alt="{{ sec.figure.caption | escape }}"{% if sec.figure.width %} width="{{ sec.figure.width }}" height="{{ sec.figure.height }}"{% endif %} loading="lazy">
+      </a>
+      {% if sec.figure.caption %}{% include t.html tag="figcaption" ko=sec.figure.caption en=sec.figure.caption_en %}{% endif %}
+    </figure>
+    {% endif %}
   </div>
   {% endfor %}
 

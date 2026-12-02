@@ -651,7 +651,9 @@ html.dark .theme-toggle .icon-sun  { display: block; }
 
 .proj-figures { margin: 1rem 0 1.15rem; }
 .proj-figures figure { margin: 0; }
-.proj-figures a {
+.proj-sec-figure { margin: 1rem 0 0; }
+.proj-figures a,
+.proj-sec-figure a {
   display: block;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -659,10 +661,13 @@ html.dark .theme-toggle .icon-sun  { display: block; }
   background: var(--bg-subtle);
   line-height: 0;
 }
-.proj-figures a:hover img { opacity: .88; }
+.proj-figures a:hover img,
+.proj-sec-figure a:hover img { opacity: .88; }
+.proj-sec-figure img,
 .proj-figures img { display: block; width: 100%; height: auto; transition: opacity .15s ease; }
 
-.proj-figures figcaption {
+.proj-figures figcaption,
+.proj-sec-figure figcaption {
   margin-top: .45rem;
   font-size: .78rem;
   line-height: 1.5;
@@ -811,6 +816,10 @@ html.dark .theme-toggle .icon-sun  { display: block; }
   white-space: nowrap;
 }
 .proj-table thead th:first-child { text-align: left; }
+/* Wide tables (nine or more columns, e.g. one column per layer call): tighter cells so they fit. */
+.proj-table:has(thead th:nth-child(9)) th,
+.proj-table:has(thead th:nth-child(9)) td { padding-left: .45rem; padding-right: .45rem; }
+.proj-table:has(thead th:nth-child(9)) th[scope="row"] { min-width: 4.5rem; }
 
 .proj-table tbody td { color: var(--text-body); }
 .proj-table tbody tr:last-child th,
