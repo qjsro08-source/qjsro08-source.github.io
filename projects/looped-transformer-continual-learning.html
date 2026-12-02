@@ -338,57 +338,30 @@ extra_css: [/public/css/project-rich.css]
     <p class="rp-kicker"><span data-l="ko">결과</span><span data-l="en">Results</span></p>
     <h2 class="rp-h2"><span data-l="ko">새 과제 성능은 지키고, 망각은 절반 이하로</span><span data-l="en">New-task accuracy kept, forgetting cut by more than half</span></h2>
     <div class="rp-prose">
-      <p><span data-l="ko">다섯 도메인을 모두 배운 뒤 Ours의 BWT는 <strong>−5.21</strong>로 LoRA-FT(−12.87)의 절반 이하입니다. 각 과제를 막 배운 직후의 정확도(MFT)는 71.74로 LoRA-FT(70.54)보다 낮아지지 않았고, 최종 평균(MFN)은 <strong>67.57</strong>로 LoRA-FT보다 7.33점, 7배 큰 LLaVA-1.5-7B의 O-LoRA(55.54)보다 12.03점 높습니다. 간섭을 줄이도록 설계된 O-LoRA는 LoopVL에서 BWT −13.53으로 LoRA-FT보다 나아지지 않았습니다. 과제가 늘어나는 모든 단계에서 Ours의 MFN과 BWT가 LoRA-FT보다 낫습니다.</span><span data-l="en">After all five domains, Ours has a BWT of <strong>−5.21</strong>, less than half of LoRA-FT's −12.87. Accuracy right after learning each task (MFT) is 71.74, no lower than LoRA-FT's 70.54, and the final average (MFN) is <strong>67.57</strong>: 7.33 points above LoRA-FT and 12.03 above O-LoRA on LLaVA-1.5-7B, a model seven times larger. O-LoRA, built to reduce interference, did not improve on LoRA-FT on LoopVL (BWT −13.53). At every stage as tasks accumulate, Ours beats LoRA-FT on both MFN and BWT.</span></p>
+      <p><span data-l="ko">다섯 도메인을 모두 배운 뒤 Ours의 BWT는 <strong>−5.21</strong>로 LoRA-FT(−12.87)의 절반 이하입니다. 각 과제를 막 배운 직후의 정확도(MFT)는 71.74로 LoRA-FT(70.54)보다 낮아지지 않았고, 최종 평균(MFN)은 <strong>67.57</strong>로 LoRA-FT보다 7.33점, 7배 큰 LLaVA-1.5-7B의 O-LoRA(55.54)보다 12.03점 높습니다. 간섭을 줄이도록 설계된 O-LoRA는 LoopVL에서 BWT −13.53으로 LoRA-FT보다 나아지지 않았습니다.</span><span data-l="en">After all five domains, Ours has a BWT of <strong>−5.21</strong>, less than half of LoRA-FT's −12.87. Accuracy right after learning each task (MFT) is 71.74, no lower than LoRA-FT's 70.54, and the final average (MFN) is <strong>67.57</strong>: 7.33 points above LoRA-FT and 12.03 above O-LoRA on LLaVA-1.5-7B, a model seven times larger. O-LoRA, built to reduce interference, did not improve on LoRA-FT on LoopVL (BWT −13.53).</span></p>
     </div>
 
     <div class="rp-table-block">
       <h3 class="rp-table-title">MLLM-CL · Domain Continual Learning</h3>
-      <p class="rp-table-note"><span data-l="ko">RS → Med → AD → Sci → Fin 순서로 학습했습니다. MFT는 각 과제를 막 배운 직후 정확도의 평균, MFN은 모두 배운 뒤의 평균, MAA는 단계마다의 평균 정확도를 다시 평균한 값, BWT는 최종 정확도와 학습 직후 정확도의 차이로 0에 가까울수록 좋습니다. LLaVA-1.5-7B 행은 MLLM-CL 논문 Table 2의 보고값입니다. <b>굵게</b>는 학습한 방법 중 열별 최고.</span><span data-l="en">Trained in the order RS → Med → AD → Sci → Fin. MFT averages each task's accuracy right after it is learned, MFN the accuracy after all tasks, MAA the mean accuracy over learned tasks after each step, and BWT the change from just-learned to final accuracy (better closer to 0). LLaVA-1.5-7B rows are reported in Table 2 of the MLLM-CL paper. <b>Bold</b> is the best trained method in each column.</span></p>
+      <p class="rp-table-note"><span data-l="ko">RS → Med → AD → Sci → Fin 순서로 학습했습니다. 과제 칸은 다섯 과제를 모두 배운 뒤의 정확도이고, 그 평균이 MFN입니다. MFT는 각 과제를 막 배운 직후 정확도의 평균, MAA는 단계마다의 평균 정확도를 다시 평균한 값, BWT는 최종 정확도와 학습 직후 정확도의 차이로 0에 가까울수록 좋습니다. LLaVA-1.5-7B 행은 MLLM-CL 논문 Table 2의 보고값입니다. <b>굵게</b>는 학습한 방법 중 지표별 최고.</span><span data-l="en">Trained in the order RS → Med → AD → Sci → Fin. Task columns are accuracy after all five tasks, and their mean is MFN. MFT averages each task's accuracy right after it is learned, MAA the mean accuracy over learned tasks after each step, and BWT the change from just-learned to final accuracy (better closer to 0). LLaVA-1.5-7B rows are reported in Table 2 of the MLLM-CL paper. <b>Bold</b> is the best trained method for each metric.</span></p>
       <div class="rp-table-wrap" tabindex="0" role="region" aria-label="DCL results">
         <table class="rp-table rp-scores">
-          <thead><tr><th scope="col">Method</th><th scope="col">MFT ↑</th><th scope="col">MFN ↑</th><th scope="col">MAA ↑</th><th scope="col">BWT ↑</th></tr></thead>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup">LLaVA-1.5-7B</th></tr></tbody>
+          <thead>
+            <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="5" class="rp-group"><span data-l="ko">과제별 최종 정확도</span><span data-l="en">Final accuracy per task</span></th><th scope="colgroup" colspan="4" class="rp-group rp-sep"><span data-l="ko">순차 학습 지표</span><span data-l="en">Continual learning metrics</span></th></tr>
+            <tr><th scope="col">RS</th><th scope="col">Med</th><th scope="col">AD</th><th scope="col">Sci</th><th scope="col">Fin</th><th scope="col" class="rp-sep">MFT ↑</th><th scope="col">MFN ↑</th><th scope="col">MAA ↑</th><th scope="col">BWT ↑</th></tr>
+          </thead>
+          <tbody class="rp-model"><tr><th colspan="10" scope="colgroup">LLaVA-1.5-7B</th></tr></tbody>
           <tbody>
-            <tr><th scope="row">Zero-shot</th><td>34.85</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">LoRA-FT</th><td>64.98</td><td>53.00</td><td>61.13</td><td>−14.97</td></tr>
-            <tr><th scope="row">O-LoRA</th><td>65.16</td><td>55.54</td><td>62.12</td><td>−12.03</td></tr>
+            <tr><th scope="row">Zero-shot</th><td>32.29</td><td>28.28</td><td>15.59</td><td>35.55</td><td>62.56</td><td class="rp-sep">34.85</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">LoRA-FT</th><td>69.65</td><td>41.59</td><td>25.43</td><td>40.88</td><td>87.45</td><td class="rp-sep">64.98</td><td>53.00</td><td>61.13</td><td>−14.97</td></tr>
+            <tr><th scope="row">O-LoRA</th><td>74.64</td><td>44.42</td><td>30.02</td><td>41.47</td><td>87.15</td><td class="rp-sep">65.16</td><td>55.54</td><td>62.12</td><td>−12.03</td></tr>
           </tbody>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup">LoopVL</th></tr></tbody>
+          <tbody class="rp-model"><tr><th colspan="10" scope="colgroup">LoopVL</th></tr></tbody>
           <tbody>
-            <tr><th scope="row">Zero-shot</th><td>36.40</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">LoRA-FT</th><td>70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
-            <tr><th scope="row">O-LoRA</th><td>67.67</td><td>56.85</td><td>64.88</td><td>−13.53</td></tr>
-            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="rp-table-block">
-      <h3 class="rp-table-title"><span data-l="ko">과제가 늘어날 때마다 · LoopVL</span><span data-l="en">After each task · LoopVL</span></h3>
-      <p class="rp-table-note"><span data-l="ko">각 단계까지 배운 과제로 잰 지표입니다. 굵게는 단계마다 더 나은 쪽.</span><span data-l="en">Metrics over the tasks learned up to each stage. Bold marks the better of the two at each stage.</span></p>
-      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Per-stage results">
-        <table class="rp-table rp-scores">
-          <thead><tr><th scope="col">Method</th><th scope="col">MFT ↑</th><th scope="col">MFN ↑</th><th scope="col">MAA ↑</th><th scope="col">BWT ↑</th></tr></thead>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Med까지 · 과제 2개</span><span data-l="en">Through Med · 2 tasks</span></th></tr></tbody>
-          <tbody>
-            <tr><th scope="row">LoRA-FT</th><td>71.41</td><td>69.01</td><td>74.94</td><td>−4.80</td></tr>
-            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.60</td><td class="is-best">69.90</td><td class="is-best">75.38</td><td class="is-best">−3.41</td></tr>
-          </tbody>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">AD까지 · 과제 3개</span><span data-l="en">Through AD · 3 tasks</span></th></tr></tbody>
-          <tbody>
-            <tr><th scope="row">LoRA-FT</th><td>66.24</td><td>61.86</td><td>70.58</td><td>−6.58</td></tr>
-            <tr class="is-ours"><th scope="row">Ours</th><td>66.24</td><td class="is-best">64.78</td><td class="is-best">71.85</td><td class="is-best">−2.18</td></tr>
-          </tbody>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Sci까지 · 과제 4개</span><span data-l="en">Through Sci · 4 tasks</span></th></tr></tbody>
-          <tbody>
-            <tr><th scope="row">LoRA-FT</th><td class="is-best">67.43</td><td>62.29</td><td>68.50</td><td>−6.86</td></tr>
-            <tr class="is-ours"><th scope="row">Ours</th><td>66.78</td><td class="is-best">64.13</td><td class="is-best">69.92</td><td class="is-best">−3.53</td></tr>
-          </tbody>
-          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Fin까지 · 과제 5개</span><span data-l="en">Through Fin · 5 tasks</span></th></tr></tbody>
-          <tbody>
-            <tr><th scope="row">LoRA-FT</th><td>70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
-            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
+            <tr><th scope="row">Zero-shot</th><td>38.83</td><td>29.86</td><td>14.89</td><td>40.16</td><td>58.28</td><td class="rp-sep">36.40</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">LoRA-FT</th><td>73.34</td><td>46.65</td><td>40.78</td><td>57.48</td><td>82.96</td><td class="rp-sep">70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
+            <tr><th scope="row">O-LoRA</th><td>78.19</td><td>41.98</td><td>36.42</td><td>48.85</td><td>78.82</td><td class="rp-sep">67.67</td><td>56.85</td><td>64.88</td><td>−13.53</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">78.21</td><td class="is-best">57.15</td><td class="is-best">44.94</td><td class="is-best">65.98</td><td class="is-best">91.56</td><td class="is-best rp-sep">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
           </tbody>
         </table>
       </div>

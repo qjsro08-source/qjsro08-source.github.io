@@ -417,6 +417,7 @@ html.dark {
   line-height: 1.25;
 }
 .rp-table thead th.rp-group { border-bottom: 1px solid var(--border); color: var(--text-body); }
+.rp-table .rp-sep { border-left: 1px solid var(--border); }
 .rp-table thead tr:first-child th:first-child { text-align: left; }
 .rp-table tbody th[scope="row"] { text-align: left; font-weight: 450; color: var(--text); }
 .rp-table tbody td:nth-child(2) { color: var(--text-secondary); text-align: center; }
