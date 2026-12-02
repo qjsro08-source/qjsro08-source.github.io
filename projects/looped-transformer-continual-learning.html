@@ -171,7 +171,7 @@ extra_css: [/public/css/project-rich.css]
         </table>
       </div>
     </div>
-    <div class="rp-prose"><p><span data-l="ko">전달률은 출력까지의 거리가 아니라 cycle 안의 위치를 따릅니다. 학습 전 모델에서 cycle을 세 번으로 늘려(호출 12개) 재면, 각 cycle의 끝(호출 4·8·12)에서 가장 높고 cycle 안에서 뒤로 갈수록 오릅니다. 출력에서 먼 호출 4가 호출 12보다 낮지 않습니다. Ouro-1.4B와 Inkling 2 Mini에서는 앞쪽 반복의 변화가 더 많이 남아, '출력에 가까울수록 더 전달된다'는 세 모델 어디에서도 성립하지 않습니다.</span><span data-l="en">Transmission follows position within a cycle, not distance to the output. Measured in the pre-trained model with three cycles (12 calls), it peaks at the end of each cycle (calls 4, 8, 12) and rises toward the end within a cycle; call 4, far from the output, is no lower than call 12. In Ouro-1.4B and Inkling 2 Mini, changes in earlier iterations survive more, so "closer to the output means more transmission" holds in none of the three models.</span></p></div>
+    <div class="rp-prose"><p><span data-l="ko">전달률은 출력까지의 거리가 아니라 cycle 안의 위치를 따릅니다. 학습 전 모델에서 cycle을 세 번으로 늘려(호출 12개) 재면, 각 cycle의 끝(호출 4·8·12)에서 가장 높고 cycle 안에서 뒤로 갈수록 오릅니다.</span><span data-l="en">Transmission follows position within a cycle, not distance to the output. Measured in the pre-trained model with three cycles (12 calls), it peaks at the end of each cycle (calls 4, 8, 12) and rises toward the end within a cycle.</span></p></div>
     <div class="rp-table-block">
       <p class="rp-table-note"><span data-l="ko">학습 전 모델, cycle 3번(호출 12개). 호출 12를 1로 둔 전달률이며, 굵게는 각 cycle의 끝.</span><span data-l="en">Pre-trained model, three cycles (12 calls). Transmission relative to call 12 = 1; bold marks the end of each cycle.</span></p>
       <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Transmission by call">
@@ -355,6 +355,9 @@ extra_css: [/public/css/project-rich.css]
             <tr><th scope="row">Zero-shot</th><td>32.29</td><td>28.28</td><td>15.59</td><td>35.55</td><td>62.56</td><td class="rp-sep">34.85</td><td>—</td><td>—</td><td>—</td></tr>
             <tr><th scope="row">LoRA-FT</th><td>69.65</td><td>41.59</td><td>25.43</td><td>40.88</td><td>87.45</td><td class="rp-sep">64.98</td><td>53.00</td><td>61.13</td><td>−14.97</td></tr>
             <tr><th scope="row">O-LoRA</th><td>74.64</td><td>44.42</td><td>30.02</td><td>41.47</td><td>87.15</td><td class="rp-sep">65.16</td><td>55.54</td><td>62.12</td><td>−12.03</td></tr>
+            <tr><th scope="row">MoELoRA</th><td>77.54</td><td>41.85</td><td>27.62</td><td>40.13</td><td>86.75</td><td class="rp-sep">64.94</td><td>54.78</td><td>61.76</td><td>−12.70</td></tr>
+            <tr><th scope="row">CL-MoE</th><td>71.34</td><td>46.84</td><td>26.33</td><td>41.17</td><td>88.74</td><td class="rp-sep">66.06</td><td>54.88</td><td>61.79</td><td>−13.96</td></tr>
+            <tr><th scope="row">HiDe</th><td>74.31</td><td>48.95</td><td>33.21</td><td>38.54</td><td>81.55</td><td class="rp-sep">60.77</td><td>55.31</td><td>60.68</td><td>−6.82</td></tr>
           </tbody>
           <tbody class="rp-model"><tr><th colspan="10" scope="colgroup">LoopVL</th></tr></tbody>
           <tbody>
@@ -362,21 +365,6 @@ extra_css: [/public/css/project-rich.css]
             <tr><th scope="row">LoRA-FT</th><td>73.34</td><td>46.65</td><td>40.78</td><td>57.48</td><td>82.96</td><td class="rp-sep">70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
             <tr><th scope="row">O-LoRA</th><td>78.19</td><td>41.98</td><td>36.42</td><td>48.85</td><td>78.82</td><td class="rp-sep">67.67</td><td>56.85</td><td>64.88</td><td>−13.53</td></tr>
             <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">78.21</td><td class="is-best">57.15</td><td class="is-best">44.94</td><td class="is-best">65.98</td><td class="is-best">91.56</td><td class="is-best rp-sep">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3 class="rp-h3" id="acl"><span data-l="ko">능력 트랙 (ACL) zero-shot</span><span data-l="en">Skill track (ACL), zero-shot</span></h3>
-    <div class="rp-prose"><p><span data-l="ko">능력 트랙은 순차 학습 전의 zero-shot 결과입니다. 학습을 시작하기도 전에 4개 능력 평균이 LLaVA-1.5-7B보다 22.6점 높고, 특히 OCR과 수학·논리에서 차이가 큽니다.</span><span data-l="en">The skill track shows zero-shot results before sequential training. Even before any training, the four-skill average is 22.6 points above LLaVA-1.5-7B, with the largest gaps in OCR and math &amp; logic.</span></p></div>
-    <div class="rp-table-block">
-      <p class="rp-table-note"><span data-l="ko">LLaVA 행은 MLLM-CL 논문 Table 3의 보고값, LoopVL 행이 우리 실측값입니다.</span><span data-l="en">The LLaVA row is reported in Table 3 of the MLLM-CL paper; the LoopVL row is our measurement.</span></p>
-      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="ACL zero-shot">
-        <table class="rp-table rp-scores">
-          <thead><tr><th scope="col">Method</th><th scope="col">OCR</th><th scope="col">M&amp;L</th><th scope="col">VP</th><th scope="col">GUI</th><th scope="col">MFT ↑</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">LLaVA-1.5-7B · Zero-shot</th><td>31.20</td><td>30.20</td><td class="is-best">60.79</td><td>10.00</td><td>33.05</td></tr>
-            <tr><th scope="row"><b>LoopVL · Zero-shot</b></th><td class="is-best">70.30</td><td class="is-best">58.90</td><td>65.48</td><td class="is-best">27.88</td><td class="is-best">55.64</td></tr>
           </tbody>
         </table>
       </div>
