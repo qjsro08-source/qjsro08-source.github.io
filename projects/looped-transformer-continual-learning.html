@@ -1,0 +1,413 @@
+---
+layout: project
+slug: looped-transformer-continual-learning
+permalink: /projects/looped-transformer-continual-learning/
+title: Visual Looped Transformer 기반 Continual Learning
+description: 같은 가중치를 반복 호출하는 Looped VLM에서 망각이 어느 호출에 몰리는지 찾고, 그 호출 기준으로 이전 과제에 민감한 가중치를 지키며 순차 학습합니다.
+extra_css: [/public/css/project-rich.css]
+---
+{%- assign img = '/assets/images/projects/' | relative_url -%}
+
+<header class="rp-header">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap rp-wrap">
+    <p class="crumb"><a href="{{ '/projects/' | relative_url }}">&larr; All projects</a></p>
+    <h1 class="rp-title"><span data-l="ko">Visual Looped Transformer 기반 Continual Learning</span><span data-l="en">Continual Learning on a Visual Looped Transformer</span></h1>
+    <p class="rp-subtitle">Continual learning on a looped vision-language model</p>
+    <p class="rp-meta"><span data-l="ko">진행 중인 프로젝트입니다.</span><span data-l="en">This project is ongoing.</span></p>
+    <ul class="tags">
+      <li>LoopVL</li><li>Looped Transformer</li><li>Continual Learning</li><li>MLLM-CL</li><li>LoRA</li>
+    </ul>
+    <div class="rp-actions">
+      <a class="btn btn-primary" href="#method"><span data-l="ko">방법 보기 &darr;</span><span data-l="en">See the method &darr;</span></a>
+      <a class="btn btn-ghost" href="#results"><span data-l="ko">결과 표 &darr;</span><span data-l="en">Results &darr;</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap rp-wrap">
+
+  <ul class="rp-numbers">
+    <li><span class="rp-num">67.57</span><span class="rp-num-label"><span data-l="ko">다섯 도메인을 모두 배운 뒤 평균 MFN (LoRA-FT 60.24)</span><span data-l="en">MFN after all five domains (LoRA-FT: 60.24)</span></span></li>
+    <li><span class="rp-num">−5.21</span><span class="rp-num-label"><span data-l="ko">BWT, LoRA-FT(−12.87)의 절반 이하</span><span data-l="en">BWT, less than half of LoRA-FT's −12.87</span></span></li>
+    <li><span class="rp-num">66%</span><span class="rp-num-label"><span data-l="ko">호출 7 하나만 되돌렸을 때 잊은 문항 회복 (RS→Med)</span><span data-l="en">Forgotten questions recovered by reverting call 7 alone (RS→Med)</span></span></li>
+    <li><span class="rp-num">4 · 7 · 8</span><span class="rp-num-label"><span data-l="ko">벌점의 중요도를 만드는 호출</span><span data-l="en">Calls that build the penalty's importance</span></span></li>
+  </ul>
+
+  <!-- 1 · Motivation ---------------------------------------------------------- -->
+  <section class="rp-section" id="motivation">
+    <p class="rp-kicker"><span data-l="ko">동기</span><span data-l="en">Motivation</span></p>
+    <h2 class="rp-h2"><span data-l="ko">반복 호출로 깊이를 버는 모델은 어떻게 잊는가</span><span data-l="en">How does a model that gains depth by looping forget?</span></h2>
+    <p class="rp-lead"><span data-l="ko">LLM은 스케일링 법칙을 따라 파라미터를 키우는 쪽으로 발전해 왔고, 학습과 서빙 비용도 그만큼 같이 올랐습니다. looped transformer는 다른 축을 택합니다. 파라미터를 늘리는 대신 같은 블록을 여러 번 되불러 유효 깊이를 벌고, 깊이에 민감한 추론 과제에서 훨씬 적은 파라미터로 더 나은 성능을 냅니다. 강건한 추론을 더 적은 파라미터로 확보하는, 곧 더 효율적인 경로입니다.</span><span data-l="en">LLMs have grown by scaling up parameters, and training and serving costs have grown with them. Looped transformers take another axis: instead of adding parameters, they call the same blocks again and again to gain effective depth, and on depth-sensitive reasoning tasks they do better with far fewer parameters. That makes them a more efficient route to robust reasoning.</span></p>
+    <div class="rp-prose"><p><span data-l="ko">그런데 멀티모달 LLM에 새 도메인이나 능력을 순차적으로 가르치면 앞서 배운 것을 잊습니다. 지금까지의 continual learning 연구는 LLaVA처럼 레이어를 한 번씩만 통과하는 백본 위에서만 이루어졌고, looped transformer에서 순차 학습이 다뤄진 적은 없습니다. 같은 가중치가 반복 호출마다 다시 쓰이는 구조에서는 한 task를 위한 업데이트가 모든 반복에 동시에 반영되고 학습되는 가중치 자체도 적어서, 망각의 양상이 달라질 여지가 있습니다. 이 프로젝트는 그 빈자리를 측정합니다.</span><span data-l="en">But when a multimodal LLM is taught new domains or skills one after another, it forgets what it learned before. Continual learning research has so far used only backbones that pass through each layer once, like LLaVA; sequential learning on looped transformers has not been studied. When the same weights are reused at every iteration, an update for one task lands on all iterations at once and fewer weights are trained, so forgetting may behave differently. This project measures that gap.</span></p></div>
+    <div class="rp-prose"><p><span data-l="ko">looped transformer의 강한 추론 성능을 continual learning으로 옮기는 것이 목표입니다. 기존 모델보다 적은 파라미터로 더 나은 추론을 하면서, catastrophic forgetting 없이 여러 도메인과 능력을 차례로 익혀 쓸 수 있는 범위를 넓히는 VLM을 만듭니다.</span><span data-l="en">The goal is to carry the strong reasoning of looped transformers into continual learning: a VLM that reasons better than existing models with fewer parameters, and widens what it can do by learning domains and skills in turn without catastrophic forgetting.</span></p></div>
+    <figure class="rp-figure">
+      <a class="rp-figure-frame" href="{{ img }}loopvl-arch.png" target="_blank" rel="noopener">
+        <img src="{{ img }}loopvl-arch.png" alt="LoopVL 구조: L 모듈 3회 반복과 L/H 쌍 2회 반복" width="800" height="500" loading="lazy">
+      </a>
+      <figcaption><span data-l="ko"><b>LoopVL.</b> L 모듈을 3회 반복하고 L/H 쌍을 다시 2회 반복해, 같은 가중치가 여러 호출에서 거듭 쓰입니다 (LoopVL 논문 Figure 2a).</span><span data-l="en"><b>LoopVL.</b> The L module loops three times and the L/H pair loops twice, so the same weights are used again across calls (Figure 2a of the LoopVL paper).</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 2 · Analysis ------------------------------------------------------------ -->
+  <section class="rp-section" id="analysis">
+    <p class="rp-kicker"><span data-l="ko">분석</span><span data-l="en">Analysis</span></p>
+    <h2 class="rp-h2"><span data-l="ko">망각은 특정 호출에 몰리고, 전달이 그 차이를 만든다</span><span data-l="en">Forgetting concentrates in specific calls, and transmission makes the difference</span></h2>
+    <p class="rp-lead"><span data-l="ko">LoopVL은 L 블록 세 번과 H 블록 한 번을 한 cycle로 묶어 두 cycle을 돕니다. 그래서 같은 가중치가 호출 1–8에서 거듭 쓰입니다(L은 호출 1·2·3·5·6·7, H는 호출 4·8). 다섯 도메인 RS(원격탐사) → Med(의료) → AD(자율주행) → Sci(과학) → Fin(금융)을 LoRA로 차례로 학습하고, 전환마다 이전 과제까지 배운 모델을 A, 새 과제까지 배운 모델을 B라고 부릅니다. A는 맞혔지만 B는 틀린 이전 과제 문항이 '잊은 문항'입니다. 분석은 세 질문을 따라갑니다. 망각은 어느 호출에 몰려 있는가, 왜 그 호출인가, 그리고 학습이 끝난 뒤 가중치를 고쳐서 막을 수 있는가.</span><span data-l="en">LoopVL groups three passes of the L block and one of the H block into a cycle and runs two cycles, so the same weights are used again across calls 1–8 (L at calls 1, 2, 3, 5, 6, 7; H at calls 4 and 8). We train five domains in turn with LoRA, RS (remote sensing) → Med (medical) → AD (driving) → Sci (science) → Fin (finance), and at each transition call the model trained up to the previous task A and the model trained on the new task B. Earlier-task questions that A answers correctly and B gets wrong are the forgotten questions. The analysis follows three questions: which calls forgetting concentrates in, why those calls, and whether editing the weights after training can prevent it.</span></p>
+    <h3 class="rp-h3" id="where"><span data-l="ko">WHERE — 망각은 특정 호출에 몰려 있다</span><span data-l="en">WHERE — forgetting concentrates in specific calls</span></h3>
+    <div class="rp-prose"><p><span data-l="ko">B에서 호출 하나의 가중치만 A로 되돌리고, 잊은 문항 500개 중 다시 맞히는 비율과 새 과제 test 400문항에서 잃는 정확도를 네 전환 모두에서 쟀습니다.</span><span data-l="en">In B we revert a single call to A's weights and measure, for all four transitions, how many of 500 forgotten questions are answered correctly again and how much accuracy the new task loses on its 400 test questions.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">칸은 잊은 문항 회복률(%) / 새 과제 정확도 손실(점)입니다. 굵게는 전환마다 회복이 가장 큰 호출.</span><span data-l="en">Cells are recovery of forgotten questions (%) / new-task accuracy loss (points). Bold marks the call with the largest recovery in each transition.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Reverting one call">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">되돌린 호출</span><span data-l="en">Reverted call</span></th><th scope="col">RS→Med</th><th scope="col">Med→AD</th><th scope="col">AD→Sci</th><th scope="col">Sci→Fin</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1 (L)</th><td>4 / 0.0</td><td>3 / 0.0</td><td>6 / −0.3</td><td>3 / −2.0</td></tr>
+            <tr><th scope="row">2 (L)</th><td>4 / 0.0</td><td>8 / 0.3</td><td>4 / −0.2</td><td>6 / −2.3</td></tr>
+            <tr><th scope="row">3 (L)</th><td>16 / 1.7</td><td>13 / −0.2</td><td>14 / 0.9</td><td>13 / −4.7</td></tr>
+            <tr><th scope="row">4 (H)</th><td>30 / 5.5</td><td>27 / 1.0</td><td>34 / 2.3</td><td><b>45</b> / 2.7</td></tr>
+            <tr><th scope="row">5 (L)</th><td>11 / 1.0</td><td>8 / 1.0</td><td>18 / −0.9</td><td>12 / −2.5</td></tr>
+            <tr><th scope="row">6 (L)</th><td>26 / 3.0</td><td>24 / 1.3</td><td>35 / 1.8</td><td>19 / −1.5</td></tr>
+            <tr><th scope="row">7 (L)</th><td><b>66</b> / 6.3</td><td><b>43</b> / 1.3</td><td><b>47</b> / 0.7</td><td>25 / −2.5</td></tr>
+            <tr><th scope="row">8 (H)</th><td>52 / 11.5</td><td>30 / 27.5</td><td>45 / 9.3</td><td>39 / 3.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figure class="rp-figure">
+      <a class="rp-figure-frame" href="{{ img }}fig3_tradeoff.png" target="_blank" rel="noopener">
+        <img src="{{ img }}fig3_tradeoff.png" alt="호출 하나를 되돌렸을 때 이전 과제 회복률과 새 과제 손실" width="1851" height="1108" loading="lazy">
+      </a>
+      <figcaption><span data-l="ko">위 표를 그린 그래프. 위는 이전 과제의 잊은 문항 회복률, 아래는 새 과제 정확도 손실이며, 파란 점은 L 호출, 주황 점은 H 호출입니다.</span><span data-l="en">The table above as a plot: recovery of forgotten earlier-task questions (top) and new-task accuracy loss (bottom); blue points are L calls, orange points H calls.</span></figcaption>
+    </figure>
+    <div class="rp-prose"><p><span data-l="ko">네 전환 모두 회복이 큰 호출은 4·7·8이고, 작은 호출은 1·2(그다음 5)입니다. 같은 L 가중치인데도 호출 7은 호출 1보다 8~16배 많이 회복됩니다. 호출 8은 새 과제 손실이 가장 커서(3.2~27.5점) 새 과제가 배운 것이 가장 많이 실린 호출이고, 호출 7과 4는 회복에 비해 새 과제 손실이 작습니다. 1등 호출은 고정되어 있지 않아, 세 전환에서는 호출 7, Sci→Fin에서는 호출 4입니다. 여러 호출을 묶어 되돌리면 cycle 2가 cycle 1보다 1.5~2.3배 많이 회복됩니다.</span><span data-l="en">In all four transitions the calls with the most recovery are 4, 7 and 8, and the least are 1 and 2 (then 5). Though they share the same L weights, call 7 recovers 8–16× more than call 1. Call 8 also costs the new task the most (3.2–27.5 points), so it carries most of what the new task learned, while calls 7 and 4 cost the new task little for how much they recover. The top call is not fixed: call 7 in three transitions, call 4 in Sci→Fin. Reverting groups of calls, cycle 2 recovers 1.5–2.3× more than cycle 1.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">여러 호출을 함께 되돌렸을 때. 칸은 회복률(%) / 새 과제 정확도 손실(점).</span><span data-l="en">Reverting several calls together. Cells are recovery (%) / new-task accuracy loss (points).</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Reverting several calls">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">되돌린 호출</span><span data-l="en">Reverted calls</span></th><th scope="col">RS→Med</th><th scope="col">Med→AD</th><th scope="col">AD→Sci</th><th scope="col">Sci→Fin</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">cycle 1 전체</span><span data-l="en">All of cycle 1</span></th><td>38 / 7.5</td><td>34 / 1.0</td><td>41 / 5.1</td><td>52 / −4.7</td></tr>
+            <tr><th scope="row"><span data-l="ko">cycle 2 전체</span><span data-l="en">All of cycle 2</span></th><td>90 / 24.5</td><td>76 / 36.8</td><td>89 / 18.1</td><td>77 / 6.5</td></tr>
+            <tr><th scope="row">4 + 7</th><td>76 / 11.8</td><td>59 / 3.3</td><td>55 / 5.0</td><td>62 / 2.0</td></tr>
+            <tr><th scope="row">4 + 6 + 7</th><td>78 / 19.2</td><td>64 / 13.0</td><td>62 / 12.0</td><td>72 / 7.5</td></tr>
+            <tr><th scope="row"><span data-l="ko">8번만 빼고 전부</span><span data-l="en">All but 8</span></th><td>81 / 25.8</td><td>71 / 19.0</td><td>69 / 18.5</td><td>86 / 9.8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">반대 방향으로도 확인했습니다. A에 B의 가중치를 일부 호출에만 넣고, 잊은 문항 500개(A는 모두 정답) 중 틀리게 된 수를 셉니다. cycle 2에 넣을 때가 2~6배 크므로, 뒤쪽 호출 자체가 원래 민감한 것이지 앞쪽 변화가 뒤에서 드러나는 것이 주된 원인은 아닙니다. 이 방향에서는 호출 7과 8이 비슷합니다.</span><span data-l="en">We also checked the reverse direction: put B's weights into A at only some calls and count how many of the 500 forgotten questions (all correct in A) turn wrong. Patching cycle 2 does 2–6× more damage, so the later calls are sensitive in themselves; earlier changes surfacing later is not the main cause. In this direction calls 7 and 8 are about equal.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">잊은 문항 500개 중 틀리게 된 수.</span><span data-l="en">Forgotten questions (out of 500) that turn wrong.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Reverse patching">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">B를 넣은 호출</span><span data-l="en">Calls given B</span></th><th scope="col">RS→Med</th><th scope="col">Med→AD</th><th scope="col">AD→Sci</th><th scope="col">Sci→Fin</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">cycle 1 전체</span><span data-l="en">All of cycle 1</span></th><td>52</td><td>121</td><td>55</td><td>115</td></tr>
+            <tr><th scope="row"><span data-l="ko">cycle 2 전체</span><span data-l="en">All of cycle 2</span></th><td>308</td><td>329</td><td>294</td><td>233</td></tr>
+            <tr><th scope="row">4</th><td>26</td><td>83</td><td>51</td><td>59</td></tr>
+            <tr><th scope="row">6</th><td>24</td><td>43</td><td>53</td><td>68</td></tr>
+            <tr><th scope="row">7</th><td>108</td><td>143</td><td>89</td><td>82</td></tr>
+            <tr><th scope="row">8</th><td>94</td><td>145</td><td>157</td><td>70</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">학습 전 모델에서 한 과제의 gradient 방향으로 가중치를 옮기되 한 호출에서만 적용하고, 다른 네 과제의 loss 증가를 쟀습니다. 다섯 과제 모두 호출 8이 가장 크고 그다음 4·7이며, 호출 1·2·5는 0 근처입니다. 같은 크기의 무작위 방향은 어느 호출에서도 0.08 이하여서, 과제 방향이라서 나타나는 현상입니다.</span><span data-l="en">In the pre-trained model we move the weights along one task's gradient, applied at a single call only, and measure the loss increase on the other four tasks. For all five tasks call 8 is largest, then 4 and 7, while calls 1, 2 and 5 stay near 0. A random direction of the same size stays at 0.08 or below at every call, so the effect comes from the task direction.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">학습 전 모델, 열은 가중치를 옮긴 호출. 칸은 다른 네 과제의 loss 증가.</span><span data-l="en">Pre-trained model; columns are the call the weights were moved at. Cells are the loss increase on the other four tasks.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Pre-trained model">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">옮긴 방향</span><span data-l="en">Direction</span></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RS</th><td>−0.0</td><td>−0.4</td><td>−0.3</td><td>−0.0</td><td>−0.2</td><td>−0.3</td><td>+0.4</td><td class="is-best">+5.0</td></tr>
+            <tr><th scope="row">Med</th><td>+0.2</td><td>−0.6</td><td>−0.3</td><td>+1.0</td><td>−0.3</td><td>+1.3</td><td>+2.4</td><td class="is-best">+8.9</td></tr>
+            <tr><th scope="row">AD</th><td>−0.4</td><td>−0.2</td><td>+0.4</td><td>+4.8</td><td>−0.3</td><td>+0.9</td><td>+3.5</td><td class="is-best">+6.5</td></tr>
+            <tr><th scope="row">Sci</th><td>−0.3</td><td>−0.5</td><td>+0.3</td><td>+2.6</td><td>−0.4</td><td>+1.1</td><td>+2.4</td><td class="is-best">+4.2</td></tr>
+            <tr><th scope="row">Fin</th><td>−0.3</td><td>−0.5</td><td>−0.5</td><td>+2.2</td><td>+0.1</td><td>−0.2</td><td>+1.6</td><td class="is-best">+3.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">다른 looped 모델에서도 모양이 같습니다. Inkling 2 Mini는 가운데 12층을 세 번 통과합니다. 다섯 과제를 순차 LoRA 학습한 뒤 통과 하나만 되돌리면, 마지막 통과는 회복이 크지만 새 과제 손실도 크고, 마지막 직전 통과는 회복이 크면서 새 과제 손실이 작으며, 첫 통과는 영향이 작습니다. LoopVL의 호출 8 / 7 / 1과 같은 관계입니다.</span><span data-l="en">Another looped model shows the same shape. Inkling 2 Mini passes its middle 12 layers three times. After sequential LoRA training on the five tasks, reverting a single pass shows that the last pass recovers a lot but costs the new task a lot, the second-to-last recovers a lot at little cost, and the first matters little: the same relation as LoopVL's calls 8, 7 and 1.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">Inkling 2 Mini. 칸은 잊은 문항의 loss 회복 / 새 과제 정확도 손실(점).</span><span data-l="en">Inkling 2 Mini. Cells are loss recovery on forgotten questions / new-task accuracy loss (points).</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Inkling 2 Mini">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">전환</span><span data-l="en">Transition</span></th><th scope="col"><span data-l="ko">통과 1</span><span data-l="en">Pass 1</span></th><th scope="col"><span data-l="ko">통과 2</span><span data-l="en">Pass 2</span></th><th scope="col"><span data-l="ko">통과 3</span><span data-l="en">Pass 3</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RS→Med</th><td>35% / 0.0</td><td>79% / 1.75</td><td>91% / 12.25</td></tr>
+            <tr><th scope="row">Med→AD</th><td>26% / 1.75</td><td>72% / 8.0</td><td>94% / 23.0</td></tr>
+            <tr><th scope="row">AD→Sci</th><td>21% / 0.0</td><td>63% / 1.25</td><td>82% / 3.0</td></tr>
+            <tr><th scope="row">Sci→Fin</th><td>27% / 0.0</td><td>52% / −0.25</td><td>41% / −0.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h3 class="rp-h3" id="why"><span data-l="ko">WHY — 차이를 만드는 것은 전달이다</span><span data-l="en">WHY — transmission makes the difference</span></h3>
+    <div class="rp-prose"><p><span data-l="ko">호출별 차이를 세 요인으로 나눴습니다. 크기는 그 호출의 출력이 변한 양, 전달은 그 변화가 최종 출력의 답 위치에 남는 비율, 방향은 실제 변화가 같은 크기의 무작위 변화보다 얼마나 해로운지입니다. 호출 간 출력 변화의 크기는 거의 같고, 회복 순서와 꾸준히 맞는 것은 전달뿐입니다. 호출별 차이를 만드는 것은 그 변화가 최종 출력까지 얼마나 전달되는가입니다. 다만 호출 8은 전달이 가장 높지만, 두 전환에서는 호출 7의 회복이 더 큽니다.</span><span data-l="en">We split the per-call difference into three factors: size, how much that call's output changes; transmission, how much of that change survives to the answer position of the final output; and direction, how much more harmful the actual change is than a random change of the same size. Output changes are about the same size across calls, and only transmission tracks the recovery order consistently: what separates the calls is how far their change carries to the final output. Call 8 has the highest transmission, yet in two transitions call 7 recovers more.</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Three factors">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">호출</span><span data-l="en">Call</span></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">크기</span><span data-l="en">Size</span></th><td>0.25</td><td>0.23</td><td>0.24</td><td>0.33</td><td>0.25</td><td>0.28</td><td>0.23</td><td>0.29</td></tr>
+            <tr><th scope="row"><span data-l="ko">전달</span><span data-l="en">Transmission</span></th><td>0.17</td><td>0.18</td><td>0.25</td><td>0.50</td><td>0.18</td><td>0.21</td><td>0.39</td><td>1.00</td></tr>
+            <tr><th scope="row"><span data-l="ko">방향</span><span data-l="en">Direction</span></th><td>1.6</td><td>1.8</td><td>1.8</td><td>2.0</td><td>2.3</td><td>2.7</td><td>2.0</td><td>1.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">각 요인과 호출별 회복률의 순위 상관.</span><span data-l="en">Rank correlation of each factor with per-call recovery.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Rank correlation">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">요인</span><span data-l="en">Factor</span></th><th scope="col">RS→Med</th><th scope="col">Med→AD</th><th scope="col">AD→Sci</th><th scope="col">Sci→Fin</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">크기</span><span data-l="en">Size</span></th><td>0.83</td><td>0.59</td><td>0.10</td><td>0.33</td></tr>
+            <tr><th scope="row"><span data-l="ko"><b>전달</b></span><span data-l="en"><b>Transmission</b></span></th><td class="is-best">0.90</td><td class="is-best">0.90</td><td class="is-best">0.69</td><td class="is-best">0.95</td></tr>
+            <tr><th scope="row"><span data-l="ko">방향</span><span data-l="en">Direction</span></th><td>0.23</td><td>0.16</td><td>0.12</td><td>−0.31</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">전달률은 출력까지의 거리가 아니라 cycle 안의 위치를 따릅니다. 학습 전 모델에서 cycle을 세 번으로 늘려(호출 12개) 재면, 각 cycle의 끝(호출 4·8·12)에서 가장 높고 cycle 안에서 뒤로 갈수록 오릅니다. 출력에서 먼 호출 4가 호출 12보다 낮지 않습니다. Ouro-1.4B와 Inkling 2 Mini에서는 앞쪽 반복의 변화가 더 많이 남아, '출력에 가까울수록 더 전달된다'는 세 모델 어디에서도 성립하지 않습니다.</span><span data-l="en">Transmission follows position within a cycle, not distance to the output. Measured in the pre-trained model with three cycles (12 calls), it peaks at the end of each cycle (calls 4, 8, 12) and rises toward the end within a cycle; call 4, far from the output, is no lower than call 12. In Ouro-1.4B and Inkling 2 Mini, changes in earlier iterations survive more, so "closer to the output means more transmission" holds in none of the three models.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">학습 전 모델, cycle 3번(호출 12개). 호출 12를 1로 둔 전달률이며, 굵게는 각 cycle의 끝.</span><span data-l="en">Pre-trained model, three cycles (12 calls). Transmission relative to call 12 = 1; bold marks the end of each cycle.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Transmission by call">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">과제</span><span data-l="en">Task</span></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RS</th><td>0.44</td><td>0.58</td><td>0.68</td><td class="is-best">0.99</td><td>0.49</td><td>0.48</td><td>0.71</td><td class="is-best">0.94</td><td>0.32</td><td>0.41</td><td>0.64</td><td class="is-best">1.00</td></tr>
+            <tr><th scope="row">Sci</th><td>0.77</td><td>0.99</td><td>1.11</td><td class="is-best">1.54</td><td>0.71</td><td>0.73</td><td>0.98</td><td class="is-best">1.19</td><td>0.44</td><td>0.50</td><td>0.71</td><td class="is-best">1.00</td></tr>
+            <tr><th scope="row">Fin</th><td>0.91</td><td>1.10</td><td>1.32</td><td class="is-best">1.87</td><td>0.85</td><td>0.95</td><td>1.28</td><td class="is-best">1.28</td><td>0.46</td><td>0.53</td><td>0.71</td><td class="is-best">1.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">망각 순서를 가장 잘 맞히는 신호는 이전 과제 gradient와 실제 가중치 변화의 곱입니다. 호출별 순서는 네 전환 모두 잘 맞고, 1등 호출은 두 전환에서 맞습니다. 호출별 값의 합은 실제 loss 증가의 2.5~4.3배라, 양이 아니라 순서를 고르는 신호로 씁니다. Inkling 2 Mini에서도 세 전환에서 통과 1 &lt; 2 &lt; 3 순서가 실제 회복과 맞았고, 무작위 민감도는 이 순서를 틀렸습니다.</span><span data-l="en">The signal that best predicts the forgetting order is the earlier task's gradient times the actual weight change. It gets the per-call order right in all four transitions and the top call in two. Summed over calls it is 2.5–4.3× the actual loss increase, so it serves to rank calls, not to size the damage. In Inkling 2 Mini it also matched the actual recovery order pass 1 &lt; 2 &lt; 3 in three transitions, where random sensitivity got the order wrong.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">각 신호와 호출별 회복률의 순위 상관.</span><span data-l="en">Rank correlation of each signal with per-call recovery.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Forgetting signals">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">신호</span><span data-l="en">Signal</span></th><th scope="col">RS→Med</th><th scope="col">Med→AD</th><th scope="col">AD→Sci</th><th scope="col">Sci→Fin</th><th scope="col"><span data-l="ko">계산 시점</span><span data-l="en">Available</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko"><b>이전 과제 gradient × 실제 가중치 변화</b></span><span data-l="en"><b>Earlier-task gradient × actual weight change</b></span></th><td class="is-best">0.99</td><td class="is-best">0.97</td><td class="is-best">0.98</td><td class="is-best">0.95</td><td><span data-l="ko">새 과제 학습 후</span><span data-l="en">after new-task training</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">이전 과제 gradient 크기</span><span data-l="en">Earlier-task gradient size</span></th><td>0.97</td><td>0.78</td><td>0.93</td><td>0.71</td><td><span data-l="ko">새 과제 학습 전</span><span data-l="en">before new-task training</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">전달률 (무작위 민감도)</span><span data-l="en">Transmission (random sensitivity)</span></th><td>0.90</td><td>0.90</td><td>0.69</td><td>0.95</td><td><span data-l="ko">새 과제 학습 전</span><span data-l="en">before new-task training</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">공유 가중치의 gradient는 호출별 성분의 합입니다. RS 학습 후 모델에서 Med gradient를 호출별로 나누면, L의 호출별 성분 사이 cosine은 인접 호출 0.13~0.40, 떨어진 호출 0.01~0.09이고 H의 두 호출은 0.11입니다. 같은 가중치가 호출 위치마다 거의 독립적인 학습 신호를 받습니다. 실제로 민감한 가중치 집합도 호출마다 다릅니다. 겹치지 않는 RS 1,000문항 두 세트로 가중치별·호출별 민감도(gradient² 평균)를 구해 상위 1%를 비교하면, 호출 간 겹침(9~61%)이 측정 잡음 수준(75~82%)보다 훨씬 낮습니다. 민감한 가중치는 행·열에 몰려 있어, 상위 1% 가중치의 63~72%가 상위 5% 행 안에, 41~51%가 상위 5% 열 안에 들어갑니다.</span><span data-l="en">The gradient of a shared weight is the sum of per-call components. Splitting the Med gradient by call in the model after RS training, the cosine between L components is 0.13–0.40 for adjacent calls and 0.01–0.09 for distant ones, and 0.11 between H's two calls: the same weight gets an almost independent learning signal at each call. The sensitive weights differ by call too. Computing per-weight, per-call sensitivity (mean gradient²) on two disjoint sets of 1,000 RS questions and comparing the top 1%, overlap between calls (9–61%) is far below the measurement-noise level (75–82%). Sensitive weights cluster in rows and columns: 63–72% of the top 1% fall in the top 5% of rows, and 41–51% in the top 5% of columns.</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Top-1% overlap">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">비교</span><span data-l="en">Comparison</span></th><th scope="col"><span data-l="ko">상위 1% 겹침</span><span data-l="en">Top-1% overlap</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">같은 호출, 다른 문항 세트 (측정 잡음)</span><span data-l="en">Same call, different question sets (noise)</span></th><td><span data-l="ko">75~82%</span><span data-l="en">75–82%</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">L 호출 5 대 6</span><span data-l="en">L calls 5 vs 6</span></th><td><span data-l="ko">59~61%</span><span data-l="en">59–61%</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">L 호출 6 대 7</span><span data-l="en">L calls 6 vs 7</span></th><td><span data-l="ko">43~45%</span><span data-l="en">43–45%</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">L 호출 1 대 7</span><span data-l="en">L calls 1 vs 7</span></th><td><span data-l="ko">9~11%</span><span data-l="en">9–11%</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">H 호출 4 대 8</span><span data-l="en">H calls 4 vs 8</span></th><td>15%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h3 class="rp-h3" id="post-hoc"><span data-l="ko">학습 후 가중치를 고치는 것으로는 부족하다</span><span data-l="en">Editing weights after training is not enough</span></h3>
+    <div class="rp-prose"><p><span data-l="ko">망각이 몰린 호출을 찾았으니, 학습이 끝난 뒤 그 부분만 되돌리거나 섞는 방법을 RS→Med에서 시험했습니다. 호출을 통째로 되돌리면 이전 과제는 돌아오지만 새 과제를 더 크게 잃습니다.</span><span data-l="en">Having found where forgetting concentrates, we tried reverting or blending only those parts after training, on RS→Med. Reverting whole calls brings the earlier task back but costs the new task even more.</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Post-hoc 1">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">구성</span><span data-l="en">Configuration</span></th><th scope="col">RS</th><th scope="col">Med</th><th scope="col"><span data-l="ko">평균</span><span data-l="en">Mean</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">전부 B</span><span data-l="en">All B</span></th><td>76.07</td><td>63.1</td><td>69.6</td></tr>
+            <tr><th scope="row"><span data-l="ko">호출 7만 A</span><span data-l="en">Only call 7 from A</span></th><td>79.70</td><td>58.1</td><td>68.9</td></tr>
+            <tr><th scope="row"><span data-l="ko">호출 8만 A</span><span data-l="en">Only call 8 from A</span></th><td>78.94</td><td>51.2</td><td>65.1</td></tr>
+            <tr><th scope="row"><span data-l="ko">호출 7, 8 둘 다 A</span><span data-l="en">Calls 7 and 8 from A</span></th><td>80.99</td><td>43.6</td><td>62.3</td></tr>
+            <tr><th scope="row"><span data-l="ko">전부 A</span><span data-l="en">All A</span></th><td>80.87</td><td>32.5</td><td>56.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">위치를 골라 섞어도 전체를 균일하게 섞는 것과 같습니다. 학습 없이 A와 B를 섞기만 해도 평균이 약 1점 오르지만, 위치를 고르는 이점은 없습니다. 균일 혼합 85%(평균 70.6)가 앞으로의 방법이 넘어야 할 기준선입니다.</span><span data-l="en">Blending at chosen positions does the same as blending everything uniformly. Simply mixing A and B without training raises the mean by about a point, but choosing positions adds nothing. The uniform 85% blend (mean 70.6) is the baseline a new method has to beat.</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Post-hoc 2">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">구성 (B의 비중)</span><span data-l="en">Configuration (share of B)</span></th><th scope="col">RS</th><th scope="col">Med</th><th scope="col"><span data-l="ko">평균</span><span data-l="en">Mean</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">호출 7만 50%</span><span data-l="en">Call 7 only, 50%</span></th><td>78.76</td><td>62.4</td><td class="is-best">70.6</td></tr>
+            <tr><th scope="row"><span data-l="ko">전체 균일 85%</span><span data-l="en">Uniform, 85%</span></th><td>78.23</td><td>62.9</td><td class="is-best">70.6</td></tr>
+            <tr><th scope="row"><span data-l="ko">전체 균일 90%</span><span data-l="en">Uniform, 90%</span></th><td>77.75</td><td>63.3</td><td>70.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">망각의 큰 부분은 RS가 쓰는 소수의 입력 방향에서 생깁니다. B의 가중치 변화 중 RS 입력 에너지의 일정 비율을 차지하는 방향 성분만 학습 없이 제거하면, 30% 공간은 층마다 방향 1~2개(전체 차원의 약 0.1%)뿐인데 잊은 문항 301개가 돌아옵니다. 그러나 Med도 같은 방향을 써서, 90%를 보호하면 보호 공간 밖에 남는 Med 입력 에너지는 18%뿐입니다. 이렇게 사후에 제거해도 평균은 균일 혼합(70.6)을 넘지 못합니다.</span><span data-l="en">Much of the forgetting comes from a few input directions RS relies on. Removing, without training, only the part of B's weight change that lies in directions holding a given share of RS input energy, the 30% subspace is just 1–2 directions per layer (about 0.1% of the dimensions), yet 301 forgotten questions come back. But Med uses the same directions: protecting 90% leaves only 18% of Med's input energy outside the protected space. Removed after the fact like this, the mean still does not beat the uniform blend (70.6).</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Post-hoc 3">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">제거한 방향 (RS 입력 에너지 비율)</span><span data-l="en">Directions removed (share of RS input energy)</span></th><th scope="col">RS</th><th scope="col">Med</th><th scope="col"><span data-l="ko">잊은 735문항 중 회복</span><span data-l="en">Recovered of 735 forgotten</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">없음 (B)</span><span data-l="en">None (B)</span></th><td>76.07</td><td>63.1</td><td>0</td></tr>
+            <tr><th scope="row">30%</th><td>78.20</td><td>61.9</td><td>301</td></tr>
+            <tr><th scope="row">50%</th><td>78.46</td><td>61.7</td><td>333</td></tr>
+            <tr><th scope="row">70%</th><td>79.68</td><td>60.6</td><td>419</td></tr>
+            <tr><th scope="row">90%</th><td>80.87</td><td>48.5</td><td>629</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">가중치를 골라서 분리하기도 어렵습니다. MLP 가중치 일부만 바꾼다고 하고 근사 계산하면(전체를 바꿀 때 = 1), 새 과제 학습은 극소수 가중치에 몰려 있지만 같은 가중치가 이전 과제 피해도 거의 전부 만듭니다.</span><span data-l="en">Separating by choosing weights is hard as well. In an approximate calculation where only part of the MLP weights change (changing all of them = 1), new-task learning sits in very few weights, but those same weights cause almost all of the damage to the earlier task.</span></p></div>
+    <div class="rp-table-block">
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Post-hoc 4">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">고르는 기준</span><span data-l="en">Selection rule</span></th><th scope="col"><span data-l="ko">고른 비율</span><span data-l="en">Share chosen</span></th><th scope="col"><span data-l="ko">새 과제 이득</span><span data-l="en">New-task gain</span></th><th scope="col"><span data-l="ko">이전 과제 피해</span><span data-l="en">Earlier-task damage</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">새 과제 gradient가 큰 순</span><span data-l="en">Largest new-task gradient</span></th><td>1%</td><td>0.73</td><td>1.00</td></tr>
+            <tr><th scope="row"><span data-l="ko">새 과제 gradient ÷ 이전 과제 민감도</span><span data-l="en">New-task gradient ÷ earlier-task sensitivity</span></th><td>1%</td><td>0.21</td><td>0.11</td></tr>
+            <tr><th scope="row"><span data-l="ko">새 과제 gradient ÷ 이전 과제 민감도</span><span data-l="en">New-task gradient ÷ earlier-task sensitivity</span></th><td>10%</td><td>0.57</td><td>0.35</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Method -------------------------------------------------------------- -->
+  <section class="rp-section" id="method">
+    <p class="rp-kicker"><span data-l="ko">방법</span><span data-l="en">Method</span></p>
+    <h2 class="rp-h2"><span data-l="ko">망각이 몰린 호출 기준으로, 이전 과제에 민감한 원소를 지킨다</span><span data-l="en">Protect what earlier tasks are sensitive to, measured at the calls where forgetting concentrates</span></h2>
+    <p class="rp-lead"><span data-l="ko">새 과제를 배울 때, 이전 과제들에 민감한 가중치 원소를 LoRA가 덜 바꾸도록 loss에 벌점을 더합니다. 민감도는 <strong>호출별로 나누어 잰 뒤</strong>, 분석에서 되돌렸을 때 회복이 가장 컸던 <strong>호출 4·7·8의 성분만</strong> 써서 만듭니다.</span><span data-l="en">While learning a new task, we add a penalty to the loss so that LoRA changes less the weight entries the earlier tasks are sensitive to. Sensitivity is <strong>measured separately for each call</strong>, and only the components from <strong>calls 4, 7 and 8</strong>, where reverting recovered the most in the analysis, are used.</span></p>
+    <div class="rp-prose">
+      <p><span data-l="ko">사전학습 가중치는 모두 고정하고, H·L 블록의 선형층 256개(q, k, v, o, gate, up, down)에 붙인 LoRA 하나만 학습합니다(r = 32, 배율 s = 2). 과제마다 어댑터를 따로 두지 않고, 앞 과제가 끝난 LoRA를 이어받아 계속 갱신합니다. L 모듈의 가중치와 LoRA는 호출 1·2·3·5·6·7이, H 모듈은 호출 4·8이 함께 씁니다.</span><span data-l="en">All pre-trained weights stay frozen; we train a single LoRA attached to the 256 linear layers of the H and L blocks (q, k, v, o, gate, up, down; r = 32, scale s = 2). There is no adapter per task: each task continues from the LoRA the previous task ended with. The L module's weights and LoRA are shared by calls 1, 2, 3, 5, 6 and 7, and the H module's by calls 4 and 8.</span></p>
+    </div>
+
+    <div class="rp-eq" role="math" aria-label="Per-call gradient and sensitivity">
+      <span><i>G</i><sub><i>k</i></sub><sup>(<i>n</i>)</sup> = Σ<sub>tokens</sub> <i>g</i><sub><i>k</i></sub> <i>x</i><sub><i>k</i></sub><sup>⊤</sup><small><span data-l="ko">호출 <i>k</i>를 통해 실효 가중치가 받는 gradient (<i>x</i>: 층 입력, <i>g</i>: 층 출력에 대한 gradient)</span><span data-l="en">gradient the effective weight receives through call <i>k</i> (<i>x</i>: layer input, <i>g</i>: gradient at the layer output)</span></small></span>
+      <span>sq<sub><i>j</i></sub>[<i>k</i>] = (1/<i>N</i>) Σ<sub><i>n</i></sub> (<i>G</i><sub><i>k</i></sub><sup>(<i>n</i>)</sup>)²<small><span data-l="ko">과제 <i>j</i>의 호출별 민감도 (호출별 Fisher 대각, <i>N</i> = 200)</span><span data-l="en">per-call sensitivity for task <i>j</i> (per-call Fisher diagonal, <i>N</i> = 200)</span></small></span>
+      <span><i>F</i><sub><i>j</i></sub> = sq<sub><i>j</i></sub>[4] + sq<sub><i>j</i></sub>[7] + sq<sub><i>j</i></sub>[8]<small><span data-l="ko">모듈마다 해당 호출만: H 층은 4·8, L 층은 7</span><span data-l="en">only the calls of each module: 4 and 8 for H layers, 7 for L layers</span></small></span>
+      <span><i>F</i>(<i>t</i>) = <i>F</i><sub>1</sub> + … + <i>F</i><sub><i>t</i>−1</sub><small><span data-l="ko">배운 과제의 중요도를 원소별로 누적</span><span data-l="en">importance of all learned tasks, summed per entry</span></small></span>
+    </div>
+    <div class="rp-eq" role="math" aria-label="Training loss">
+      <span>loss = CE<sub><i>t</i></sub> + (<i>λ</i>/2) Σ <i>F</i>(<i>t</i>) ⊙ Δ²<small><span data-l="ko"><i>λ</i> = 3000</span><span data-l="en"><i>λ</i> = 3000</span></small></span>
+      <span>Δ = <i>s</i> (<i>BA</i> − <i>B</i><sub>0</sub><i>A</i><sub>0</sub>)<small><span data-l="ko">직전 과제가 끝난 LoRA(<i>B</i><sub>0</sub><i>A</i><sub>0</sub>)에서 바뀐 양</span><span data-l="en">change from the LoRA the previous task ended with (<i>B</i><sub>0</sub><i>A</i><sub>0</sub>)</span></small></span>
+    </div>
+
+    <div class="rp-stages is-3">
+      <article class="rp-stage">
+        <span class="rp-stage-tag">1 · Per call</span>
+        <h3><span data-l="ko">호출별로 잰다</span><span data-l="en">Measure per call</span></h3>
+        <p><span data-l="ko">공유 가중치의 gradient는 호출별 몫의 합입니다. 합치기 전에 호출마다 따로 제곱 평균을 내므로 호출 사이 교차항이 섞이지 않고, 뒤쪽 호출을 거쳐 출력까지 가는 전달도 각 몫에 그대로 반영됩니다.</span><span data-l="en">The gradient of a shared weight is a sum of per-call shares. Squaring and averaging each share before summing keeps cross-call terms out, and each share already carries how far its change travels through later calls to the output.</span></p>
+      </article>
+      <article class="rp-stage">
+        <span class="rp-stage-tag">2 · Calls 4 · 7 · 8</span>
+        <h3><span data-l="ko">망각이 몰린 호출만 쓴다</span><span data-l="en">Use only the forgetting calls</span></h3>
+        <p><span data-l="ko">L 모듈에서는 호출 7에서 민감한 원소만 지킵니다. 호출 1과 7의 민감한 원소는 약 90% 달라서, 앞쪽 호출에서만 민감한 원소는 새 과제 학습에 내어 줍니다.</span><span data-l="en">In the L module only entries sensitive at call 7 are protected. The sensitive entries of calls 1 and 7 differ by about 90%, so entries sensitive only at early calls are left free for the new task.</span></p>
+      </article>
+      <article class="rp-stage">
+        <span class="rp-stage-tag">3 · Penalty on <i>BA</i></span>
+        <h3><span data-l="ko">LoRA 곱에 벌점을 건다</span><span data-l="en">Penalize the LoRA product</span></h3>
+        <p><span data-l="ko">출력에 실제로 영향을 주는 곱 <i>BA</i>의 원소 단위로 계산합니다. 과제를 시작할 때는 Δ = 0이라 벌점도 0이고, 중요도가 큰 원소가 기준점에서 멀어질수록 되돌리는 힘이 커집니다.</span><span data-l="en">The penalty is computed per entry of the product <i>BA</i>, which is what reaches the output. At the start of a task Δ = 0 and so is the penalty; the further an important entry drifts from the anchor, the harder it is pulled back.</span></p>
+      </article>
+    </div>
+
+    <div class="rp-prose">
+      <p><span data-l="ko">이전 과제의 loss를 기준점 주변에서 2차까지 전개하면, 가중치가 Δ만큼 바뀔 때 loss 증가는 약 ½ Σ <i>H</i> Δ²입니다. <i>H</i>의 대각을 gradient 제곱 평균으로 대신한 것이 <i>F</i>이므로, 벌점은 'LoRA가 이만큼 바뀌면 이전 과제 loss가 얼마나 오를지'의 근사에 <i>λ</i>를 곱한 값입니다.</span><span data-l="en">Expanding an earlier task's loss to second order around the anchor, a weight change Δ raises the loss by about ½ Σ <i>H</i> Δ². <i>F</i> stands in for the diagonal of <i>H</i> with the mean squared gradient, so the penalty is <i>λ</i> times an estimate of how much this LoRA change would raise the earlier tasks' loss.</span></p>
+    </div>
+
+    <div class="rp-table-block">
+      <h3 class="rp-table-title"><span data-l="ko">일반 EWC와의 차이</span><span data-l="en">How it differs from standard EWC</span></h3>
+      <p class="rp-table-note"><span data-l="ko">중요도 총합은 RS 과제에서 잰 값입니다.</span><span data-l="en">Total importance is measured on the RS task.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="EWC comparison">
+        <table class="rp-table rp-scores rp-text">
+          <thead><tr><th scope="col"></th><th scope="col"><span data-l="ko">일반 EWC</span><span data-l="en">Standard EWC</span></th><th scope="col"><span data-l="ko">전체 호출 합</span><span data-l="en">All calls summed</span></th><th scope="col">Ours</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">중요도 <i>F</i></span><span data-l="en">Importance <i>F</i></span></th><td>E[(Σ<sub><i>k</i></sub> <i>G</i><sub><i>k</i></sub>)²]</td><td>Σ<sub><i>k</i></sub> E[<i>G</i><sub><i>k</i></sub>²]</td><td class="is-best">E[<i>G</i><sub>4</sub>²] + E[<i>G</i><sub>7</sub>²] + E[<i>G</i><sub>8</sub>²]</td></tr>
+            <tr><th scope="row"><span data-l="ko">호출 간 교차항</span><span data-l="en">Cross-call terms</span></th><td><span data-l="ko">포함</span><span data-l="en">included</span></td><td><span data-l="ko">없음</span><span data-l="en">none</span></td><td><span data-l="ko">없음</span><span data-l="en">none</span></td></tr>
+            <tr><th scope="row"><span data-l="ko">호출 선택</span><span data-l="en">Call selection</span></th><td><span data-l="ko">없음</span><span data-l="en">none</span></td><td><span data-l="ko">없음</span><span data-l="en">none</span></td><td class="is-best">4 · 7 · 8</td></tr>
+            <tr><th scope="row"><span data-l="ko">벌점 대상</span><span data-l="en">Penalized</span></th><td><span data-l="ko">가중치</span><span data-l="en">weights</span></td><td><span data-l="ko">LoRA 곱 <i>BA</i></span><span data-l="en">LoRA product <i>BA</i></span></td><td><span data-l="ko">LoRA 곱 <i>BA</i></span><span data-l="en">LoRA product <i>BA</i></span></td></tr>
+            <tr><th scope="row"><span data-l="ko">중요도 총합</span><span data-l="en">Total importance</span></th><td>161</td><td>125</td><td class="is-best">77</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Results ------------------------------------------------------------- -->
+  <section class="rp-section" id="results">
+    <p class="rp-kicker"><span data-l="ko">결과</span><span data-l="en">Results</span></p>
+    <h2 class="rp-h2"><span data-l="ko">새 과제 성능은 지키고, 망각은 절반 이하로</span><span data-l="en">New-task accuracy kept, forgetting cut by more than half</span></h2>
+    <div class="rp-prose">
+      <p><span data-l="ko">다섯 도메인을 모두 배운 뒤 Ours의 BWT는 <strong>−5.21</strong>로 LoRA-FT(−12.87)의 절반 이하입니다. 각 과제를 막 배운 직후의 정확도(MFT)는 71.74로 LoRA-FT(70.54)보다 낮아지지 않았고, 최종 평균(MFN)은 <strong>67.57</strong>로 LoRA-FT보다 7.33점, 7배 큰 LLaVA-1.5-7B의 O-LoRA(55.54)보다 12.03점 높습니다. 간섭을 줄이도록 설계된 O-LoRA는 LoopVL에서 BWT −13.53으로 LoRA-FT보다 나아지지 않았습니다. 과제가 늘어나는 모든 단계에서 Ours의 MFN과 BWT가 LoRA-FT보다 낫습니다.</span><span data-l="en">After all five domains, Ours has a BWT of <strong>−5.21</strong>, less than half of LoRA-FT's −12.87. Accuracy right after learning each task (MFT) is 71.74, no lower than LoRA-FT's 70.54, and the final average (MFN) is <strong>67.57</strong>: 7.33 points above LoRA-FT and 12.03 above O-LoRA on LLaVA-1.5-7B, a model seven times larger. O-LoRA, built to reduce interference, did not improve on LoRA-FT on LoopVL (BWT −13.53). At every stage as tasks accumulate, Ours beats LoRA-FT on both MFN and BWT.</span></p>
+    </div>
+
+    <div class="rp-table-block">
+      <h3 class="rp-table-title">MLLM-CL · Domain Continual Learning</h3>
+      <p class="rp-table-note"><span data-l="ko">RS → Med → AD → Sci → Fin 순서로 학습했습니다. MFT는 각 과제를 막 배운 직후 정확도의 평균, MFN은 모두 배운 뒤의 평균, MAA는 단계마다의 평균 정확도를 다시 평균한 값, BWT는 최종 정확도와 학습 직후 정확도의 차이로 0에 가까울수록 좋습니다. LLaVA-1.5-7B 행은 MLLM-CL 논문 Table 2의 보고값입니다. <b>굵게</b>는 학습한 방법 중 열별 최고.</span><span data-l="en">Trained in the order RS → Med → AD → Sci → Fin. MFT averages each task's accuracy right after it is learned, MFN the accuracy after all tasks, MAA the mean accuracy over learned tasks after each step, and BWT the change from just-learned to final accuracy (better closer to 0). LLaVA-1.5-7B rows are reported in Table 2 of the MLLM-CL paper. <b>Bold</b> is the best trained method in each column.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="DCL results">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col">Method</th><th scope="col">MFT ↑</th><th scope="col">MFN ↑</th><th scope="col">MAA ↑</th><th scope="col">BWT ↑</th></tr></thead>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup">LLaVA-1.5-7B</th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">Zero-shot</th><td>34.85</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">LoRA-FT</th><td>64.98</td><td>53.00</td><td>61.13</td><td>−14.97</td></tr>
+            <tr><th scope="row">O-LoRA</th><td>65.16</td><td>55.54</td><td>62.12</td><td>−12.03</td></tr>
+          </tbody>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup">LoopVL</th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">Zero-shot</th><td>36.40</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">LoRA-FT</th><td>70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
+            <tr><th scope="row">O-LoRA</th><td>67.67</td><td>56.85</td><td>64.88</td><td>−13.53</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rp-table-block">
+      <h3 class="rp-table-title"><span data-l="ko">과제가 늘어날 때마다 · LoopVL</span><span data-l="en">After each task · LoopVL</span></h3>
+      <p class="rp-table-note"><span data-l="ko">각 단계까지 배운 과제로 잰 지표입니다. 굵게는 단계마다 더 나은 쪽.</span><span data-l="en">Metrics over the tasks learned up to each stage. Bold marks the better of the two at each stage.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Per-stage results">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col">Method</th><th scope="col">MFT ↑</th><th scope="col">MFN ↑</th><th scope="col">MAA ↑</th><th scope="col">BWT ↑</th></tr></thead>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Med까지 · 과제 2개</span><span data-l="en">Through Med · 2 tasks</span></th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">LoRA-FT</th><td>71.41</td><td>69.01</td><td>74.94</td><td>−4.80</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.60</td><td class="is-best">69.90</td><td class="is-best">75.38</td><td class="is-best">−3.41</td></tr>
+          </tbody>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">AD까지 · 과제 3개</span><span data-l="en">Through AD · 3 tasks</span></th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">LoRA-FT</th><td>66.24</td><td>61.86</td><td>70.58</td><td>−6.58</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td>66.24</td><td class="is-best">64.78</td><td class="is-best">71.85</td><td class="is-best">−2.18</td></tr>
+          </tbody>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Sci까지 · 과제 4개</span><span data-l="en">Through Sci · 4 tasks</span></th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">LoRA-FT</th><td class="is-best">67.43</td><td>62.29</td><td>68.50</td><td>−6.86</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td>66.78</td><td class="is-best">64.13</td><td class="is-best">69.92</td><td class="is-best">−3.53</td></tr>
+          </tbody>
+          <tbody class="rp-model"><tr><th colspan="5" scope="colgroup"><span data-l="ko">Fin까지 · 과제 5개</span><span data-l="en">Through Fin · 5 tasks</span></th></tr></tbody>
+          <tbody>
+            <tr><th scope="row">LoRA-FT</th><td>70.54</td><td>60.24</td><td>66.85</td><td>−12.87</td></tr>
+            <tr class="is-ours"><th scope="row">Ours</th><td class="is-best">71.74</td><td class="is-best">67.57</td><td class="is-best">69.45</td><td class="is-best">−5.21</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 class="rp-h3" id="acl"><span data-l="ko">능력 트랙 (ACL) zero-shot</span><span data-l="en">Skill track (ACL), zero-shot</span></h3>
+    <div class="rp-prose"><p><span data-l="ko">능력 트랙은 순차 학습 전의 zero-shot 결과입니다. 학습을 시작하기도 전에 4개 능력 평균이 LLaVA-1.5-7B보다 22.6점 높고, 특히 OCR과 수학·논리에서 차이가 큽니다.</span><span data-l="en">The skill track shows zero-shot results before sequential training. Even before any training, the four-skill average is 22.6 points above LLaVA-1.5-7B, with the largest gaps in OCR and math &amp; logic.</span></p></div>
+    <div class="rp-table-block">
+      <p class="rp-table-note"><span data-l="ko">LLaVA 행은 MLLM-CL 논문 Table 3의 보고값, LoopVL 행이 우리 실측값입니다.</span><span data-l="en">The LLaVA row is reported in Table 3 of the MLLM-CL paper; the LoopVL row is our measurement.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="ACL zero-shot">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col">Method</th><th scope="col">OCR</th><th scope="col">M&amp;L</th><th scope="col">VP</th><th scope="col">GUI</th><th scope="col">MFT ↑</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">LLaVA-1.5-7B · Zero-shot</th><td>31.20</td><td>30.20</td><td class="is-best">60.79</td><td>10.00</td><td>33.05</td></tr>
+            <tr><th scope="row"><b>LoopVL · Zero-shot</b></th><td class="is-best">70.30</td><td class="is-best">58.90</td><td>65.48</td><td class="is-best">27.88</td><td class="is-best">55.64</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>

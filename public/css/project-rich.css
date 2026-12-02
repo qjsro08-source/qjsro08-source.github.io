@@ -388,6 +388,7 @@ html.dark {
 
 /* Paper tables ---------------------------------------------------------------- */
 .rp-table-block { margin: 1.75rem 0 0; }
+.rp-table-block + .rp-prose, .rp-table-block + .rp-figure { margin-top: 1.75rem; }
 .rp-table-title { font-size: 1rem; font-weight: 600; margin: 0 0 .25rem; }
 .rp-table-note { font-size: .8rem; color: var(--text-secondary); margin: 0 0 .6rem; line-height: 1.55; }
 .rp-table-wrap {
@@ -437,6 +438,8 @@ html.dark {
 /* All-score tables: the first data column is a score like the rest, not a muted size column. */
 .rp-table.rp-scores tbody td:nth-child(2) { text-align: right; color: var(--text-body); }
 .rp-table.rp-scores tbody td.is-best { color: var(--text); }
+/* Text cells (a comparison of settings rather than scores) read left-aligned. */
+.rp-table.rp-text tbody td:nth-child(n), .rp-table.rp-text thead th:nth-child(n) { text-align: left; white-space: normal; }
 
 /* Chat-replay hero ------------------------------------------------------------- */
 .ch-head { margin-bottom: 1rem; }
