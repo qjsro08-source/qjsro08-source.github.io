@@ -370,6 +370,62 @@ extra_css: [/public/css/project-rich.css]
         </table>
       </div>
     </div>
+
+    <h3 class="rp-h3" id="judge"><span data-l="ko">LLM judge 채점 — 형식이 아니라 뜻으로</span><span data-l="en">LLM-judge scoring — by meaning, not format</span></h3>
+    <div class="rp-prose"><p><span data-l="ko">공식 채점은 정답 문자열이 답변에 그대로 들어 있는지를 봅니다. 그래서 내용이 같아도 마침표가 빠지면 틀리고, 정답을 포함한 채 다른 내용을 함께 말해도 맞습니다. 답변이 정답과 같은 뜻인지를 보기 위해 Med, AD, Sci에서 과제당 test 500문항을 뽑아 네 모델의 답을 두 단계로 다시 채점했습니다.</span><span data-l="en">The official scorer checks whether the ground-truth string appears verbatim in the answer, so a correct answer missing its final period is wrong, while an answer that contains the ground truth alongside other claims is right. To check whether answers mean the same as the ground truth, we drew 500 test questions per task from Med, AD and Sci and re-scored all four models' answers in two stages.</span></p></div>
+    <div class="rp-stages">
+      <div class="rp-stage">
+        <span class="rp-stage-tag"><span data-l="ko">1단계 · 규칙</span><span data-l="en">Stage 1 · Rules</span></span>
+        <h3><span data-l="ko">글자로 정해지는 답은 먼저 판정</span><span data-l="en">Settle what the text alone decides</span></h3>
+        <p><span data-l="ko">마침표·대소문자·공백을 무시하고 정답과 같으면 맞음. yes/no 문항은 첫 단어, 선택지 문항은 글자를 비교하고, 목록 문항은 맞힌 항목의 비율로 부분 점수를 줍니다.</span><span data-l="en">An answer equal to the ground truth ignoring period, case and spacing is right. Yes/no questions compare the first word, multiple-choice questions the letter, and list questions get partial credit for the share of items named.</span></p>
+      </div>
+      <div class="rp-stage">
+        <span class="rp-stage-tag"><span data-l="ko">2단계 · LLM judge</span><span data-l="en">Stage 2 · LLM judge</span></span>
+        <h3><span data-l="ko">남은 답은 뜻이 같은지만 판정</span><span data-l="en">Judge only whether the rest mean the same</span></h3>
+        <p><span data-l="ko">남은 답변 2,217개를 Claude Opus 5.5가 질문·정답·답변만 보고 판정합니다. 이미지와 모델 이름은 가리고 순서를 섞습니다. 자기 지식으로 답의 옳고 그름을 따지지 않고 정답만 기준으로 삼습니다.</span><span data-l="en">Claude Opus 5.5 judges the remaining 2,217 answers from the question, ground truth and answer alone, with the image and model name hidden and the order shuffled. It does not use its own knowledge to decide what is true; the ground truth is the only reference.</span></p>
+      </div>
+    </div>
+
+    <div class="rp-table-block">
+      <h3 class="rp-table-title"><span data-l="ko">판정 기준</span><span data-l="en">Judging criteria</span></h3>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Judging criteria">
+        <table class="rp-table rp-text">
+          <thead><tr><th scope="col"><span data-l="ko">판정</span><span data-l="en">Verdict</span></th><th scope="col"><span data-l="ko">기준</span><span data-l="en">Criterion</span></th><th scope="col"><span data-l="ko">예 (정답 → 답변)</span><span data-l="en">Example (ground truth → answer)</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">맞음</span><span data-l="en">Right</span></th><td><span data-l="ko">표기만 다름 (마침표, 관사, 단수·복수)</span><span data-l="en">Only the form differs (period, article, plural)</span></td><td>lungs → lung</td></tr>
+            <tr><th scope="row"><span data-l="ko">맞음</span><span data-l="en">Right</span></th><td><span data-l="ko">같은 뜻의 다른 표현</span><span data-l="en">Same meaning, different wording</span></td><td>Stationary. → Not moving</td></tr>
+            <tr><th scope="row"><span data-l="ko">틀림</span><span data-l="en">Wrong</span></th><td><span data-l="ko">숫자·구간·대상·행동이 다름</span><span data-l="en">Different number, range, object or action</span></td><td>Go straight. → Stop</td></tr>
+            <tr><th scope="row"><span data-l="ko">틀림</span><span data-l="en">Wrong</span></th><td><span data-l="ko">정답보다 넓거나 좁은 범주</span><span data-l="en">A broader or narrower category</span></td><td>urinary → kidney</td></tr>
+            <tr><th scope="row"><span data-l="ko">틀림</span><span data-l="en">Wrong</span></th><td><span data-l="ko">정답과 다른 내용을 함께 단정</span><span data-l="en">Asserts other content along with the ground truth</span></td><td><span data-l="ko">행동 하나가 정답인데 여러 행동을 나열</span><span data-l="en">Several actions listed for a single-action answer</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rp-table-block">
+      <h3 class="rp-table-title"><span data-l="ko">공식 채점과 LLM judge</span><span data-l="en">Official scorer vs. LLM judge</span></h3>
+      <p class="rp-table-note"><span data-l="ko">과제당 같은 500문항으로 채점한 마지막 모델의 정확도입니다. 굵게는 학습한 방법 중 행별 최고.</span><span data-l="en">Accuracy of the final models on the same 500 questions per task. Bold is the best trained method in each row.</span></p>
+      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="LLM judge results">
+        <table class="rp-table rp-scores">
+          <thead><tr><th scope="col"><span data-l="ko">과제 · 채점</span><span data-l="en">Task · scorer</span></th><th scope="col">Zero-shot</th><th scope="col">LoRA-FT</th><th scope="col">LoRA-EWC</th><th scope="col">Ours</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Med · LLM judge</th><td>31.4</td><td>46.2</td><td class="is-best">59.8</td><td>58.8</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">AD · 공식</span><span data-l="en">AD · official</span></th><td>14.4</td><td>39.2</td><td>22.8</td><td class="is-best">42.8</td></tr>
+            <tr><th scope="row">AD · LLM judge</th><td>17.6</td><td>44.3</td><td>27.0</td><td class="is-best">46.6</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="row"><span data-l="ko">Sci · 공식</span><span data-l="en">Sci · official</span></th><td>37.9</td><td>55.4</td><td>45.3</td><td class="is-best">62.6</td></tr>
+            <tr><th scope="row">Sci · LLM judge</th><td>46.6</td><td>66.6</td><td>59.7</td><td class="is-best">67.8</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="is-ours"><th scope="row"><span data-l="ko">세 과제 평균 · LLM judge</span><span data-l="en">Three-task mean · LLM judge</span></th><td>31.9</td><td>52.4</td><td>48.8</td><td class="is-best">57.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-prose"><p><span data-l="ko">뜻으로 채점해도 순서는 바뀌지 않습니다. 세 과제 평균에서 Ours가 57.7로 LoRA-FT(52.4)와 LoRA-EWC(48.8)보다 높습니다. 공식 채점과 갈린 답은 대부분 마침표 문제여서 Sci에서는 LoRA-EWC가 45.3에서 59.7로 가장 많이 오르지만 Ours(67.8)에는 미치지 못합니다. AD에서 LoRA-EWC는 judge로도 27.0에 머물러, 이 하락이 형식이 아니라 답의 내용이 바뀐 결과임을 보여 줍니다.</span><span data-l="en">Scoring by meaning does not change the ranking. On the three-task mean, Ours scores 57.7, above LoRA-FT (52.4) and LoRA-EWC (48.8). Most answers on which the two scorers disagree are a matter of the final period, so on Sci LoRA-EWC gains the most, from 45.3 to 59.7, yet stays below Ours (67.8). On AD, LoRA-EWC stays at 27.0 under the judge too, showing its drop comes from changed content, not format.</span></p></div>
   </section>
 
   <!-- 5 · Examples ------------------------------------------------------------ -->
