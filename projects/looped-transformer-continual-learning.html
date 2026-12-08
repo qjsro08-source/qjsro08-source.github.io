@@ -372,4 +372,174 @@ extra_css: [/public/css/project-rich.css]
     </div>
   </section>
 
+  <!-- 5 · Examples ------------------------------------------------------------ -->
+  <section class="rp-section" id="examples">
+    <p class="rp-kicker"><span data-l="ko">예시</span><span data-l="en">Examples</span></p>
+    <h2 class="rp-h2"><span data-l="ko">같은 문항에 네 모델이 실제로 낸 답</span><span data-l="en">What the four models actually answer on the same question</span></h2>
+    <div class="rp-prose"><p><span data-l="ko">다섯 과제를 모두 배운 마지막 모델의 실제 답변이며, Zero-shot은 순차 학습 전 모델입니다.</span><span data-l="en">These are real answers from the final model after all five tasks; Zero-shot is the model before sequential training.</span></p></div>
+    <div class="rp-ex" data-ex>
+      <div class="rp-ex-tabs" role="tablist" aria-label="Task">
+        <button class="rp-ex-tab" type="button" role="tab" id="ex-tab-rs" aria-controls="ex-rs" aria-selected="true"><b>RS</b><span data-l="ko">원격 탐사</span><span data-l="en">Remote sensing</span></button>
+        <button class="rp-ex-tab" type="button" role="tab" id="ex-tab-med" aria-controls="ex-med" aria-selected="false" tabindex="-1"><b>Med</b><span data-l="ko">의료</span><span data-l="en">Medical</span></button>
+        <button class="rp-ex-tab" type="button" role="tab" id="ex-tab-ad" aria-controls="ex-ad" aria-selected="false" tabindex="-1"><b>AD</b><span data-l="ko">자율주행</span><span data-l="en">Driving</span></button>
+        <button class="rp-ex-tab" type="button" role="tab" id="ex-tab-sci" aria-controls="ex-sci" aria-selected="false" tabindex="-1"><b>Sci</b><span data-l="ko">과학 도표·지도</span><span data-l="en">Science charts &amp; maps</span></button>
+        <button class="rp-ex-tab" type="button" role="tab" id="ex-tab-fin" aria-controls="ex-fin" aria-selected="false" tabindex="-1"><b>Fin</b><span data-l="ko">금융 차트</span><span data-l="en">Finance charts</span></button>
+      </div>
+      <div class="rp-ex-panel" role="tabpanel" id="ex-rs" aria-labelledby="ex-tab-rs" tabindex="0">
+        <p class="rp-ex-note"><span data-l="ko">LoRA-FT는 일부 문항에서 학습 전 모델과 같은 오답으로 돌아갑니다.</span><span data-l="en">LoRA-FT falls back to the pre-training answer on some questions.</span></p>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/rs-1.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/rs-1.jpg" alt="RS test image" width="512" height="512" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-FT만 잊은 문항</span><span data-l="en">Only LoRA-FT forgot</span></p>
+            <p class="rp-ex-q">Is there a medium wood?</p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>no</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>yes</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>Yes.</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>no</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>No.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <div class="rp-ex-panel" role="tabpanel" id="ex-med" aria-labelledby="ex-tab-med" tabindex="0" hidden>
+        <p class="rp-ex-note"><span data-l="ko">“where is this?” 327문항에서 학습 전 모델은 skin, brain 같은 일반 단어로 답하고, LoRA-FT는 다른 장기 이름으로 바뀝니다.</span><span data-l="en">On the 327 “where is this?” questions, the pre-trained model answers with generic words such as skin or brain, and LoRA-FT drifts to other organs.</span></p>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/med-1.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/med-1.jpg" alt="Med test image" width="792" height="528" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-FT만 잊은 문항</span><span data-l="en">Only LoRA-FT forgot</span></p>
+            <p class="rp-ex-q">where is this? <span class="rp-ex-suffix">Answer the question with a single word (or phrase).</span></p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>urinary</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>Brain</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>brain</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>urinary</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>urinary</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <div class="rp-ex-panel" role="tabpanel" id="ex-ad" aria-labelledby="ex-tab-ad" tabindex="0" hidden>
+        <p class="rp-ex-note"><span data-l="ko">“ego vehicle의 목표 행동” 87문항(정답 Go straight. 70개)에서 LoRA-EWC는 73문항에 Stop이라고 답하고, Ours는 77문항에 Go straight.라고 답합니다.</span><span data-l="en">On the 87 “target action of the ego vehicle” questions (70 with the answer Go straight.), LoRA-EWC answers Stop on 73, while Ours answers Go straight. on 77.</span></p>
+        <article class="rp-ex-card is-wide">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/ad-1.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/ad-1.jpg" alt="AD test image" width="1600" height="533" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-EWC만 잊은 문항</span><span data-l="en">Only LoRA-EWC forgot</span></p>
+            <p class="rp-ex-q">What is the target action of the ego vehicle? <span class="rp-ex-suffix"><span data-l="ko">(뒤에 붙는 물체 좌표 설명은 생략)</span><span data-l="en">(object-coordinate legend omitted)</span></span></p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>Go straight.</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>CAM BACK</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>Go straight.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>Stop</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>Go straight.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+        <article class="rp-ex-card is-wide">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/ad-2.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/ad-2.jpg" alt="AD test image" width="1600" height="533" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">Ours만 맞힌 문항</span><span data-l="en">Only Ours is right</span></p>
+            <p class="rp-ex-q">What is the target action of the ego vehicle? <span class="rp-ex-suffix"><span data-l="ko">(뒤에 붙는 물체 좌표 설명은 생략)</span><span data-l="en">(object-coordinate legend omitted)</span></span></p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>Go straight.</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>CAM BACK</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>Turn left.</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>Stop</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>Go straight.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <div class="rp-ex-panel" role="tabpanel" id="ex-sci" aria-labelledby="ex-tab-sci" tabindex="0" hidden>
+        <p class="rp-ex-note"><span data-l="ko">LoRA-EWC는 지도에서 이웃한 다른 구간을 읽는 경우가 늘어납니다. Ours가 세 방법 중 가장 많이 맞힙니다.</span><span data-l="en">LoRA-EWC more often reads a neighbouring range off the map. Ours gets the most right of the three methods.</span></p>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/sci-1.png" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/sci-1.png" alt="Sci test image" width="700" height="500" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-EWC만 잊은 문항</span><span data-l="en">Only LoRA-EWC forgot</span></p>
+            <p class="rp-ex-q">What is the value of Kansas? Keep it brief.</p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>69.2%-70.4%.</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>72.3%-83.8%</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>69.2%-70.4%.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>70.5%-72.2%</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>69.2%-70.4%.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/sci-2.png" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/sci-2.png" alt="Sci test image" width="700" height="500" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-FT만 잊은 문항</span><span data-l="en">Only LoRA-FT forgot</span></p>
+            <p class="rp-ex-q">What is the value of Maryland? Keep it brief.</p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>77.6%-79.6%.</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>77.1%-77.3%</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>77.1%-77.3%.</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>77.6%-79.6%</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>77.6%-79.6%.</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <div class="rp-ex-panel" role="tabpanel" id="ex-fin" aria-labelledby="ex-tab-fin" tabindex="0" hidden>
+        <p class="rp-ex-note"><span data-l="ko">True/False 1,999문항 중 True 또는 False로 답한 문항은 학습 전 1,328 · LoRA-FT 397 · LoRA-EWC 228 · Ours 1,293개입니다. 두 기준 방법은 나머지를 선택지 글자(A–D)로 답합니다.</span><span data-l="en">Of the 1,999 true/false questions, the number answered with True or False is 1,328 before training, 397 for LoRA-FT, 228 for LoRA-EWC and 1,293 for Ours. The two baselines answer the rest with an option letter (A–D).</span></p>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/fin-1.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/fin-1.jpg" alt="Fin test image" width="800" height="575" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">Ours만 맞힌 문항</span><span data-l="en">Only Ours is right</span></p>
+            <p class="rp-ex-q">True or False: The chart shows a peak price in early January that exceeds the value of 14. <span class="rp-ex-suffix">Answer with the given letter directly, e.g., A, B, C, D.</span></p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>True</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>False</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>D</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>A</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>True</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+        <article class="rp-ex-card">
+          <a class="rp-ex-img" href="{{ img }}looped-cl/fin-2.jpg" target="_blank" rel="noopener"><img src="{{ img }}looped-cl/fin-2.jpg" alt="Fin test image" width="800" height="575" loading="lazy"></a>
+          <div class="rp-ex-body">
+            <p class="rp-ex-case"><span data-l="ko">LoRA-EWC만 틀린 문항</span><span data-l="en">Only LoRA-EWC is wrong</span></p>
+            <p class="rp-ex-q">Around which date did the chart reach its highest price level? A. April 3 B. April 23 C. May 13 D. March 24 <span class="rp-ex-suffix">Answer with the given letter directly, e.g., A, B, C, D.</span></p>
+            <p class="rp-ex-gt"><span data-l="ko">정답</span><span data-l="en">Answer</span> <code>D</code></p>
+            <ul class="rp-ex-ans">
+              <li><span class="rp-ex-model">Zero-shot</span><code>B</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li><span class="rp-ex-model">LoRA-FT</span><code>D</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+              <li><span class="rp-ex-model">LoRA-EWC</span><code>A</code><span class="rp-ex-mark is-no"><span aria-hidden="true">✗</span><span class="sr-only">틀림</span></span></li>
+              <li class="is-ours"><span class="rp-ex-model">Ours</span><code>D</code><span class="rp-ex-mark is-ok"><span aria-hidden="true">✓</span><span class="sr-only">맞음</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
 </div>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-ex]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function show(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        show(tabs[(j + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+})();
+</script>
+
