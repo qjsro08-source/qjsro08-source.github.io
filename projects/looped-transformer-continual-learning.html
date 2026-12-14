@@ -113,28 +113,12 @@ extra_css: [/public/css/project-rich.css]
         </table>
       </div>
     </div>
-    <div class="rp-prose"><p><span data-l="ko">학습 전 모델에서 한 과제의 gradient 방향으로 가중치를 옮기되 한 호출에서만 적용하고, 다른 네 과제의 loss 증가를 쟀습니다. 다섯 과제 모두 호출 8이 가장 크고 그다음 4·7이며, 호출 1·2·5는 0 근처입니다. 같은 크기의 무작위 방향은 어느 호출에서도 0.08 이하여서, 과제 방향이라서 나타나는 현상입니다.</span><span data-l="en">In the pre-trained model we move the weights along one task's gradient, applied at a single call only, and measure the loss increase on the other four tasks. For all five tasks call 8 is largest, then 4 and 7, while calls 1, 2 and 5 stay near 0. A random direction of the same size stays at 0.08 or below at every call, so the effect comes from the task direction.</span></p></div>
-    <div class="rp-table-block">
-      <p class="rp-table-note"><span data-l="ko">학습 전 모델, 열은 가중치를 옮긴 호출. 칸은 다른 네 과제의 loss 증가.</span><span data-l="en">Pre-trained model; columns are the call the weights were moved at. Cells are the loss increase on the other four tasks.</span></p>
-      <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Pre-trained model">
-        <table class="rp-table rp-scores">
-          <thead><tr><th scope="col"><span data-l="ko">옮긴 방향</span><span data-l="en">Direction</span></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">RS</th><td>−0.0</td><td>−0.4</td><td>−0.3</td><td>−0.0</td><td>−0.2</td><td>−0.3</td><td>+0.4</td><td class="is-best">+5.0</td></tr>
-            <tr><th scope="row">Med</th><td>+0.2</td><td>−0.6</td><td>−0.3</td><td>+1.0</td><td>−0.3</td><td>+1.3</td><td>+2.4</td><td class="is-best">+8.9</td></tr>
-            <tr><th scope="row">AD</th><td>−0.4</td><td>−0.2</td><td>+0.4</td><td>+4.8</td><td>−0.3</td><td>+0.9</td><td>+3.5</td><td class="is-best">+6.5</td></tr>
-            <tr><th scope="row">Sci</th><td>−0.3</td><td>−0.5</td><td>+0.3</td><td>+2.6</td><td>−0.4</td><td>+1.1</td><td>+2.4</td><td class="is-best">+4.2</td></tr>
-            <tr><th scope="row">Fin</th><td>−0.3</td><td>−0.5</td><td>−0.5</td><td>+2.2</td><td>+0.1</td><td>−0.2</td><td>+1.6</td><td class="is-best">+3.0</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="rp-prose"><p><span data-l="ko">다른 looped 모델에서도 모양이 같습니다. Inkling 2 Mini는 가운데 12층을 세 번 통과합니다. 다섯 과제를 순차 LoRA 학습한 뒤 통과 하나만 되돌리면, 마지막 통과는 회복이 크지만 새 과제 손실도 크고, 마지막 직전 통과는 회복이 크면서 새 과제 손실이 작으며, 첫 통과는 영향이 작습니다. LoopVL의 호출 8 / 7 / 1과 같은 관계입니다.</span><span data-l="en">Another looped model shows the same shape. Inkling 2 Mini passes its middle 12 layers three times. After sequential LoRA training on the five tasks, reverting a single pass shows that the last pass recovers a lot but costs the new task a lot, the second-to-last recovers a lot at little cost, and the first matters little: the same relation as LoopVL's calls 8, 7 and 1.</span></p></div>
+    <div class="rp-prose"><p><span data-l="ko">다른 looped 모델에서도 모양이 같습니다. Inkling 2 Mini는 가운데 블록(12층)만 세 번 반복합니다. 다섯 과제를 순차 LoRA 학습한 뒤 반복 하나에서만 가중치를 되돌리면, 마지막 반복은 회복이 크지만 새 과제 손실도 크고, 마지막 직전 반복은 회복이 크면서 새 과제 손실이 작으며, 첫 반복은 영향이 작습니다. LoopVL의 호출 8 / 7 / 1과 같은 관계입니다.</span><span data-l="en">Another looped model shows the same shape. Inkling 2 Mini loops only its middle block (12 layers), three times. After sequential LoRA training on the five tasks, reverting the weights at a single loop shows that the last loop recovers a lot but costs the new task a lot, the second-to-last recovers a lot at little cost, and the first matters little: the same relation as LoopVL's calls 8, 7 and 1.</span></p></div>
     <div class="rp-table-block">
       <p class="rp-table-note"><span data-l="ko">Inkling 2 Mini. 칸은 잊은 문항의 loss 회복 / 새 과제 정확도 손실(점).</span><span data-l="en">Inkling 2 Mini. Cells are loss recovery on forgotten questions / new-task accuracy loss (points).</span></p>
       <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Inkling 2 Mini">
         <table class="rp-table rp-scores">
-          <thead><tr><th scope="col"><span data-l="ko">전환</span><span data-l="en">Transition</span></th><th scope="col"><span data-l="ko">통과 1</span><span data-l="en">Pass 1</span></th><th scope="col"><span data-l="ko">통과 2</span><span data-l="en">Pass 2</span></th><th scope="col"><span data-l="ko">통과 3</span><span data-l="en">Pass 3</span></th></tr></thead>
+          <thead><tr><th scope="col"><span data-l="ko">전환</span><span data-l="en">Transition</span></th><th scope="col"><span data-l="ko">반복 1</span><span data-l="en">Loop 1</span></th><th scope="col"><span data-l="ko">반복 2</span><span data-l="en">Loop 2</span></th><th scope="col"><span data-l="ko">반복 3</span><span data-l="en">Loop 3</span></th></tr></thead>
           <tbody>
             <tr><th scope="row">RS→Med</th><td>35% / 0.0</td><td>79% / 1.75</td><td>91% / 12.25</td></tr>
             <tr><th scope="row">Med→AD</th><td>26% / 1.75</td><td>72% / 8.0</td><td>94% / 23.0</td></tr>
@@ -185,7 +169,7 @@ extra_css: [/public/css/project-rich.css]
         </table>
       </div>
     </div>
-    <div class="rp-prose"><p><span data-l="ko">망각 순서를 가장 잘 맞히는 신호는 이전 과제 gradient와 실제 가중치 변화의 곱입니다. 호출별 순서는 네 전환 모두 잘 맞고, 1등 호출은 두 전환에서 맞습니다. 호출별 값의 합은 실제 loss 증가의 2.5~4.3배라, 양이 아니라 순서를 고르는 신호로 씁니다. Inkling 2 Mini에서도 세 전환에서 통과 1 &lt; 2 &lt; 3 순서가 실제 회복과 맞았고, 무작위 민감도는 이 순서를 틀렸습니다.</span><span data-l="en">The signal that best predicts the forgetting order is the earlier task's gradient times the actual weight change. It gets the per-call order right in all four transitions and the top call in two. Summed over calls it is 2.5–4.3× the actual loss increase, so it serves to rank calls, not to size the damage. In Inkling 2 Mini it also matched the actual recovery order pass 1 &lt; 2 &lt; 3 in three transitions, where random sensitivity got the order wrong.</span></p></div>
+    <div class="rp-prose"><p><span data-l="ko">망각 순서를 가장 잘 맞히는 신호는 이전 과제 gradient와 실제 가중치 변화의 곱입니다. 호출별 순서는 네 전환 모두 잘 맞고, 1등 호출은 두 전환에서 맞습니다. 호출별 값의 합은 실제 loss 증가의 2.5~4.3배라, 양이 아니라 순서를 고르는 신호로 씁니다. Inkling 2 Mini에서도 세 전환에서 반복 1 &lt; 2 &lt; 3 순서가 실제 회복과 맞았고, 무작위 민감도는 이 순서를 틀렸습니다.</span><span data-l="en">The signal that best predicts the forgetting order is the earlier task's gradient times the actual weight change. It gets the per-call order right in all four transitions and the top call in two. Summed over calls it is 2.5–4.3× the actual loss increase, so it serves to rank calls, not to size the damage. In Inkling 2 Mini it also matched the actual recovery order loop 1 &lt; 2 &lt; 3 in three transitions, where random sensitivity got the order wrong.</span></p></div>
     <div class="rp-table-block">
       <p class="rp-table-note"><span data-l="ko">각 신호와 호출별 회복률의 순위 상관.</span><span data-l="en">Rank correlation of each signal with per-call recovery.</span></p>
       <div class="rp-table-wrap" tabindex="0" role="region" aria-label="Forgetting signals">
