@@ -32,6 +32,17 @@
 
 - group: International Conferences
   items:
+    - venue: "ICLR 2027"
+      role: first
+      year: 2027
+      title: "NEOPrune: Non-rEconstructible Orthogonal Token Pruning for Omni Modal Models"
+      summary: >-
+        Drops tokens that their neighbours can already reconstruct, once in each
+        encoder and again layer by layer inside the LLM, cutting audio and video
+        tokens to under half while keeping accuracy.
+      summary_ko: "이웃 토큰으로 복원할 수 있는 토큰을 인코더마다 한 번, LLM 안에서 층마다 다시 걸러내, 정확도를 유지하면서 오디오·비디오 토큰을 절반 이하로 줄입니다."
+      project: /projects/omnimodal-token-pruning/
+
     - venue: "ICML 2026"
       role: first
       year: 2026
@@ -100,10 +111,3 @@
       summary: >-
         Reconstructs a missing modality from question-guided paired prototypes, then answers through a mixture of temporal experts.
       image: /assets/images/publications/QRePair.png
-
-    - venue: "ICLR 2027"
-      year: 2027
-      title: "NEOPrune: Non-rEconstructible Orthogonal Token Pruning for Omni Modal Models"
-      summary: >-
-        Drops tokens that their neighbours can already reconstruct — once in each encoder, then again layer-by-layer inside the LLM.
-      image: /assets/images/publications/NEOPrune.png
