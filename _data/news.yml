@@ -5,8 +5,8 @@
 #            link     where the line points: a site path (/projects/...) or a full URL
 
 - date: "2026.12"
-  text: "Paper accepted at ICLR 2027: NEOPrune"
-  text_ko: "ICLR 2027 논문 게재 승인: NEOPrune"
+  text: "Paper accepted at ICLR 2027"
+  text_ko: "ICLR 2027 논문 게재 승인"
   link: /projects/omnimodal-token-pruning/
 
 - date: "2026.11"
