@@ -10,6 +10,7 @@
 #                      any field with an _en twin shows that twin in EN mode
 #            thumb     list-card image (a figure from the project page)
 #            category  research | application — drives the list filter
+#            venue     where the paper was published (e.g. "ICLR 2027"), shown as a chip above the card title
 #            figures  list of { src, caption }
 #            metrics  list of { value, label } — the headline numbers
 #            note     one honest caveat, rendered in smaller grey text
@@ -29,6 +30,7 @@
 
 - title: Omni-modal LLM을 위한 Token Pruning
   slug: omnimodal-token-pruning
+  venue: "ICLR 2027"
   title_en: "Token Pruning for Omni-modal LLMs"
   summary_en: "Drops the tokens their neighbours can already reconstruct, keeping accuracy while cutting audio and video tokens to under half."
   subtitle: "Training-free token pruning for omni-modal LLMs by reconstructing layer-wise orthogonal updates"
@@ -143,6 +145,7 @@
 
 - title: Spiking Transformer를 위한 1-bit Attention
   slug: spike-dice-attention
+  venue: "ICML 2026"
   title_en: "1-bit Attention for Spiking Transformers"
   subtitle: "Spike Dice Attention: density-aware set similarity for spiking transformers"
   thumb: /assets/images/projects/spike-dice-attention/sda.jpg
@@ -153,6 +156,7 @@
 
 - title: 저전력 키워드 인식을 위한 Spiking Conformer
   slug: sidc-kws
+  venue: "Interspeech 2025"
   title_en: "A Spiking Conformer for Low-Power Keyword Spotting"
   subtitle: "SIDC-KWS: a spiking Inception-Dilated Conformer for keyword spotting"
   thumb: /assets/images/projects/sidc-kws/architecture.png

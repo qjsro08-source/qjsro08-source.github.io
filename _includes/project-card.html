@@ -26,6 +26,7 @@
     {% endif %}
     <div class="pcard-body">
       {% if p.period %}{% include t.html class="pcard-chip" ko=p.period en=p.period_en %}{% endif %}
+      {% if p.venue %}<span class="pcard-chip">{{ p.venue }}</span>{% endif %}
       {% include t.html tag="h3" class="pcard-title" ko=p.title en=p.title_en %}
       {% if p.subtitle %}<p class="pcard-sub" data-l="ko">{{ p.subtitle }}</p>{% endif %}
       {% if p.summary %}{% include t.html tag="p" class="pcard-desc" ko=p.summary en=p.summary_en %}{% endif %}

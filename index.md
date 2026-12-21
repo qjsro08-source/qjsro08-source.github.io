@@ -98,6 +98,18 @@ title: Home
   </div>
 </section>
 
+<section id="projects" class="section reveal">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title"><span data-l="en">Projects</span><span data-l="ko">프로젝트</span></h2>
+      <a class="section-head-link" href="{{ '/projects/' | relative_url }}"><span data-l="en">All projects</span><span data-l="ko">전체 프로젝트</span> <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <p class="section-sub"><span data-l="en">One page per project: the problem, the method and the results.</span><span data-l="ko">연구와 응용 프로젝트마다 한 페이지씩, 문제와 방법, 결과를 정리했습니다.</span></p>
+
+    {% include project-grid.html limit=6 %}
+  </div>
+</section>
+
 <section id="publications" class="section reveal">
   <div class="wrap">
     <h2 class="section-title"><span data-l="en">Publications</span><span data-l="ko">논문</span></h2>
@@ -173,18 +185,6 @@ title: Home
       </div>
       {% endfor %}
     </div>
-  </div>
-</section>
-
-<section id="projects" class="section reveal">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 class="section-title"><span data-l="en">Projects</span><span data-l="ko">프로젝트</span></h2>
-      <a class="section-head-link" href="{{ '/projects/' | relative_url }}"><span data-l="en">All projects</span><span data-l="ko">전체 프로젝트</span> <span aria-hidden="true">&rarr;</span></a>
-    </div>
-    <p class="section-sub"><span data-l="en">One page per project: the problem, the method and the results.</span><span data-l="ko">연구와 응용 프로젝트마다 한 페이지씩, 문제와 방법, 결과를 정리했습니다.</span></p>
-
-    {% include project-grid.html limit=6 %}
   </div>
 </section>
 
