@@ -10,7 +10,7 @@
 #                      any field with an _en twin shows that twin in EN mode
 #            thumb     list-card image (a figure from the project page)
 #            category  research | application — drives the list filter
-#            venue     where the paper was published (e.g. "ICLR 2027"), shown as a chip above the card title
+#            venue     where the paper stands (e.g. "ICLR 2027", "Preprint", "Under Review"), shown as a chip above the card title
 #            figures  list of { src, caption }
 #            metrics  list of { value, label } — the headline numbers
 #            note     one honest caveat, rendered in smaller grey text
@@ -20,6 +20,7 @@
 
 - title: Visual Looped Transformer 기반 Continual Learning
   slug: looped-transformer-continual-learning
+  venue: "Preprint"
   title_en: "Continual Learning on a Visual Looped Transformer"
   summary_en: "Finds which calls of a looped VLM concentrate forgetting, then learns tasks in sequence while protecting the weights earlier tasks are sensitive to at those calls."
   subtitle: "Continual learning on a looped vision-language model"
@@ -76,6 +77,7 @@
 
 - title: Missing Modality에도 강건한 Audio-Visual QA
   slug: missing-modality-avqa
+  venue: "Under Review"
   title_en: "Robust Audio-Visual QA under a Missing Modality"
   summary_en: "When audio or video drops out at inference, it finds the missing side in paired prototypes and reconstructs it for the question before answering."
   subtitle: "Robust audio-visual question answering when a modality goes missing at inference"
@@ -135,6 +137,7 @@
 
 - title: 사진 한 장으로 둘러볼 수 있는 3D 장면
   slug: single-image-3d-scene
+  venue: "Under Review"
   title_en: "Orbitable 3D Scenes from a Single Photo"
   subtitle: "Single-image 3D scene generation that holds up when the camera circles an object"
   thumb: /assets/images/projects/single-image-3d/demo.jpg
