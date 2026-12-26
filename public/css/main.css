@@ -572,6 +572,7 @@ html.dark .theme-toggle .icon-sun  { display: block; }
   margin: 0;
 }
 .pub-authors .me { color: var(--text); font-weight: 650; }
+.pub-legend { margin: -.5rem 0 1.5rem; font-size: .82rem; color: var(--text-secondary); }
 
 .pub-summary {
   font-size: .875rem;

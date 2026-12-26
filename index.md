@@ -113,6 +113,7 @@ title: Home
 <section id="publications" class="section reveal">
   <div class="wrap">
     <h2 class="section-title"><span data-l="en">Publications</span><span data-l="ko">논문</span></h2>
+    <p class="pub-legend"><span data-l="en">† Equal contribution &middot; * Corresponding author</span><span data-l="ko">† 공동 1저자 &middot; * 교신저자</span></p>
 
     {%- comment -%}
       Every visible paper, regrouped by year, newest year first. Hidden
