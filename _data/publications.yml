@@ -36,6 +36,7 @@
       role: first
       year: 2027
       title: "NEOPrune: Non-rEconstructible Orthogonal Token Pruning for Omni Modal Models"
+      authors: "J. Lim†, S. Shin†, S.-E. Kim*"
       summary: >-
         Drops tokens that their neighbours can already reconstruct, once in each
         encoder and again layer by layer inside the LLM, cutting audio and video
